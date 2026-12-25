@@ -240,6 +240,11 @@ details.more-stats summary::-webkit-details-marker{display:none}
 details.more-stats summary::after{content:"▾";margin-left:6px}
 details.more-stats[open] summary::after{content:"▴"}
 .more-in{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.teambar{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden;margin-top:12px;background:var(--felt)}
+.teambar i{display:block;min-width:6px}
+.teamkey{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.teamkey span{display:inline-flex;align-items:center;gap:6px}.teamkey b{color:var(--cream)}
+.teamkey i{width:10px;height:10px;border-radius:3px;display:inline-block}
 </style>
 </head>
 <body>
@@ -420,10 +425,16 @@ function renderHome(){
   const sc={};const cell=id=>sc[id]||(sc[id]={wins:0,plays:0,spent:0});
   for(const p of all){const sh=share(p);if(sh.got)cell(sh.got).wins++;for(const k in sh.taps)if(k)cell(k).plays+=sh.taps[k];for(const k in sh.spent)if(k)cell(k).spent+=sh.spent[k]}
   const byWho=Object.entries(sc);
-  if(byWho.length){const mx=Math.max(1,...byWho.map(x=>x[1].wins));
-    h+=`<div class="card"><h2>${L("Scoreboard","スコアボード")}</h2><p class="sub">${L("Prizes each of you got, with your plays and yen","それぞれのゲット数、プレイ回数、金額")}</p>${barRows(byWho.sort((a,b)=>b[1].wins-a[1].wins).map(([id,a])=>[who(id),a.wins/mx*100,`${a.wins}${L(a.wins===1?" prize":" prizes","個")} · ${a.plays}${L(" plays","回")} · ${yen(a.spent)}`]))}</div>`;}
+  if(byWho.length){
+    const ids=players().filter(id=>sc[id]).concat(Object.keys(sc).filter(id=>!players().includes(id))),tp=Math.max(1,ids.reduce((n,id)=>n+sc[id].plays,0)),col=["var(--gold)","var(--jade)","#F4EDD8","#9BE8C6"];
+    h+=`<div class="card"><h2>${L("Together","ふたりで")}</h2>
+     <div class="big" style="margin-top:4px">${tot.wins} <small>${L(tot.wins===1?"prize won as a team":"prizes won as a team","個をチームでゲット")}</small></div>
+     <div class="teambar" role="img" aria-label="${esc(ids.map(id=>who(id)+" "+sc[id].plays).join(", "))}">${ids.map((id,n)=>sc[id].plays?`<i style="flex:${sc[id].plays};background:${col[n%4]}"></i>`:"").join("")}</div>
+     <div class="teamkey">${ids.map((id,n)=>`<span><i style="background:${col[n%4]}"></i><b>${esc(who(id))}</b> ${sc[id].plays}${L(" plays","回")} · ${yen(sc[id].spent)}</span>`).join("")}</div>
+     <p class="sub" style="margin-top:8px">${L("Final grab: ","最後のひと押し：")}${esc(ids.filter(id=>sc[id].wins).map(id=>who(id)+" "+sc[id].wins).join(" · ")||"–")}</p></div>`;}
 
-  h+=`<div class="card"><div class="row sp"><h2>${L("Recent plays","最近のプレイ")}</h2><button type="button" class="btn sm" data-act="add">${L("Log a past play","過去の記録を追加")}</button></div><div class="list">${sorted().slice(0,3).map(itemRow).join("")}</div></div>`;
+  h+=`<details class="more-stats" data-k="recentOpen" ${S.recentOpen?"open":""}><summary class="btn">${L("Previous prizes and plays","これまでの景品とプレイ")}</summary><div class="more-in"><div class="list" style="margin-top:0">${sorted().slice(0,5).map(itemRow).join("")}</div>
+    <div class="row"><button type="button" class="btn grow" data-tab="prizes">${L("See all","すべて見る")}</button><button type="button" class="btn grow" data-act="add">${L("Log a past play","過去の記録を追加")}</button></div></div></details>`;
   h+=`<div class="card"><a class="ig" href="https://www.instagram.com/crane_clubb/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".8" fill="#E8B84A"/></svg><span class="txt"><b>${L("Our Instagram","ふたりのインスタ")}</b><span class="sub">@crane_clubb</span></span><span class="btn sm gold">${L("Open","開く")}</span></a>
     ${queue.length?`<button type="button" class="item" style="margin-top:10px" data-act="unposted"><span class="txt"><b>${L(queue.length+(queue.length===1?" prize":" prizes")+" not posted yet","未投稿の景品が"+queue.length+"個")}</b></span><span class="pill win">${L("See","見る")}</span></button>`:""}</div>`;
   // months
@@ -566,7 +577,7 @@ function openForm(p,fromLive){
   const isNew=!p.id;formCtx={p,fromLive,isNew};const src=photoSrc(p),more=!!(p.value||p.notes||(p.tags||[]).length);
   openSheet(`<h2>${isNew?L("Save this play","プレイを保存"):L("Edit play","記録を編集")}</h2>
    <div class="seg" role="group" aria-label="${L("Result","結果")}"><button type="button" class="chip" id="f-won" aria-pressed="${!!p.won}">${L("Got it!","ゲット！")}</button><button type="button" class="chip" id="f-lost" aria-pressed="${!p.won}">${L("Missed","残念")}</button></div>
-   <div class="optrow"><div class="lab" id="f-gotlab">${p.won?L("Who got it?","だれがゲット？"):L("Who played?","だれがプレイ？")}</div><div class="chips" id="f-got" role="group">${players().map(id=>`<button type="button" class="chip" data-got="${esc(id)}" aria-pressed="${(p.gotBy||p.player||p.by||S.me)===id}">${esc(who(id))}</button>`).join("")}</div></div>
+   <div class="optrow"><div class="lab" id="f-gotlab">${p.won?L("Who made the final grab?","最後のひと押しは？"):L("Who played?","だれがプレイ？")}</div><div class="chips" id="f-got" role="group">${players().map(id=>`<button type="button" class="chip" data-got="${esc(id)}" aria-pressed="${(p.gotBy||p.player||p.by||S.me)===id}">${esc(who(id))}</button>`).join("")}</div></div>
    <label class="f">${L("Prize","景品")}<input type="text" id="f-prize" value="${esc(p.prize||"")}"></label>
    <div class="photo-pick"><img id="f-prev" alt="" ${src?`src="${esc(src)}"`:"hidden"}><label class="btn grow">${src?L("Change photo","写真を変更"):L("Add a photo","写真を追加")}<input type="file" id="f-photo" accept="image/*" class="vh"></label></div>
    <div class="fields">
@@ -620,7 +631,7 @@ async function saveForm(){
 function openDetail(id){
   const p=S.plays.find(x=>x.id===id);if(!p)return;const src=photoSrc(p);
   const rows=[[L("Result","結果"),p.won?L("Got it","ゲット"):L("Missed","残念")],[L("Date","日付"),fd(p.date)],[L("Arcade","お店"),p.arcade],[L("Machine","台"),nameOf(MACHINES,p.machine)],[L("Prize type","種類"),nameOf(CATS,p.cat)],
-   [L("Plays","回数"),num(p.plays)],[L("Spent","金額"),yen(p.spent)],[L("Worth","価値"),p.value?yen(p.value):""],[L("Techniques","テクニック"),(p.tags||[]).map(t=>nameOf(TAGS,t)).filter(Boolean).join(", ")],[p.won?L("Got by","ゲットした人"):L("Played by","プレイした人"),p.won?who(share(p).got):tapLine(p)],[p.won?L("Plays by","プレイ回数"):"",p.won?tapLine(p):""],[L("Logged by","記録者"),who(p.by)],[L("Notes","メモ"),p.notes]].filter(r=>r[1]!==""&&r[1]!=null);
+   [L("Plays","回数"),num(p.plays)],[L("Spent","金額"),yen(p.spent)],[L("Worth","価値"),p.value?yen(p.value):""],[L("Techniques","テクニック"),(p.tags||[]).map(t=>nameOf(TAGS,t)).filter(Boolean).join(", ")],[p.won?L("Final grab by","最後のひと押し"):L("Played by","プレイした人"),p.won?who(share(p).got):tapLine(p)],[p.won?L("Plays by","プレイ回数"):"",p.won?tapLine(p):""],[L("Logged by","記録者"),who(p.by)],[L("Notes","メモ"),p.notes]].filter(r=>r[1]!==""&&r[1]!=null);
   openSheet(`${src?`<img class="photo" src="${esc(src)}" alt="${esc(title(p))}">`:""}<h2>${esc(title(p))}</h2>
    <dl class="kv">${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
    <div class="row">${p.won?`<button type="button" class="btn gold grow" data-ig="${esc(p.id)}">${L("Instagram caption","インスタ投稿文")}</button>`:""}<button type="button" class="btn grow" data-edit="${esc(p.id)}">${L("Edit","編集")}</button></div>
@@ -756,7 +767,7 @@ document.addEventListener("click",async e=>{
     case "l-undo":{const h=S.live.hist&&S.live.hist.pop();if(h){S.live.plays-=h[0];S.live.spent-=h[1];const b=S.live.by&&S.live.by[h[2]];if(b){b[0]-=h[0];b[1]-=h[1]}updatePlay()}break}
     case "l-reset":if(t.dataset.armed2){Object.assign(S.live,{plays:0,spent:0,by:{},hist:[]});renderPlay()}else{t.dataset.armed2="1";t.textContent=L("Tap again to clear","もう一度で消去")}break;
     case "l-won":case "l-lost":{const l=S.live;openForm({won:t.id==="l-won",prize:l.prize,arcade:l.arcade,machine:l.machine,cat:"plush",plays:l.plays,spent:l.spent,date:today(),gotBy:l.player,player:l.player,taps:Object.fromEntries(Object.entries(l.by||{}).filter(e=>e[1][0]>0).map(e=>[e[0],e[1][0]])),spentBy:Object.fromEntries(Object.entries(l.by||{}).filter(e=>e[1][1]>0).map(e=>[e[0],e[1][1]]))},true);break}
-    case "f-won":case "f-lost":$("f-won").setAttribute("aria-pressed",t.id==="f-won");$("f-lost").setAttribute("aria-pressed",t.id==="f-lost");$("f-gotlab").textContent=t.id==="f-won"?L("Who got it?","だれがゲット？"):L("Who played?","だれがプレイ？");break;
+    case "f-won":case "f-lost":$("f-won").setAttribute("aria-pressed",t.id==="f-won");$("f-lost").setAttribute("aria-pressed",t.id==="f-lost");$("f-gotlab").textContent=t.id==="f-won"?L("Who made the final grab?","最後のひと押しは？"):L("Who played?","だれがプレイ？");break;
     case "f-save":saveForm();break;
     case "c-share":if(cardFile){try{await navigator.share({files:[cardFile]})}catch(x){if(!x||x.name!=="AbortError")toast(L("Sharing did not open. Use Save image.","共有を開けませんでした。「画像を保存」を使ってください。"))}}break;
     case "ar-add":{const v=$("ar-new").value.trim();if(v&&!arcadeList().some(n=>same(n,v))){S.arcx=S.arcx.concat(v);try{await setRow("arcades",{list:S.arcx})}catch(x){toast(L("Could not save.","保存できませんでした。"))}}openArcades();break}
@@ -779,7 +790,7 @@ document.addEventListener("input",e=>{
   else if(e.target.id==="l-dealplays"){S.live.dealPlays=Math.round(num(e.target.value));updatePlay()}
   else if(e.target.id==="l-dealprice"){S.live.dealPrice=num(e.target.value);updatePlay()}
 });
-document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("more-stats"))S.moreOpen=e.target.open},true);
+document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("more-stats"))S[e.target.dataset.k||"moreOpen"]=e.target.open},true);
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))showTab(h,true)});
 
 /* ---------- account ---------- */
