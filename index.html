@@ -37,7 +37,7 @@ h2{font-family:var(--display);font-weight:400;font-size:17px;color:var(--gold);t
 
 /* header */
 .hd{display:flex;align-items:center;gap:10px;padding:12px 16px 10px;border-bottom:1px solid var(--line);flex:none}
-.hd .logo{width:40px;height:40px;flex:none}
+.hd .logo{width:42px;height:42px;flex:none;border-radius:11px;box-shadow:0 0 0 1px rgba(232,184,74,.5)}
 .wm{font-family:var(--display);color:var(--gold);font-size:17px;line-height:1.05;flex:1;min-width:0}
 .wm small{display:block;font-family:var(--body);color:var(--muted);font-size:11px;margin-top:2px}
 .lang{display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;flex:none}
@@ -55,12 +55,13 @@ nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--
 #auth{flex:1;overflow-y:auto;padding:28px 20px;display:flex;flex-direction:column;gap:14px;align-items:stretch}
 #auth[hidden]{display:none}
 #auth .hero{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;margin-bottom:6px}
-#auth .hero svg{width:112px;height:112px}
+#auth .hero .logo{width:124px;height:124px;border-radius:28px;box-shadow:0 0 0 2px rgba(232,184,74,.5),0 10px 30px rgba(0,0,0,.4)}
 #auth .hero b{font-family:var(--display);font-weight:400;color:var(--gold);font-size:26px}
 .link{background:none;border:0;color:var(--gold);text-decoration:underline;padding:6px;font-size:14px}
 .msg{font-size:14px;color:var(--cream);background:var(--felt-3);border:1px solid var(--line);border-radius:10px;padding:10px}
 .msg:empty{display:none}
 .acct{border:1px solid var(--line);background:var(--felt-2);color:var(--cream);border-radius:99px;width:34px;height:34px;font-weight:700;flex:none}
+.pw{display:flex;gap:6px;align-items:center}.pw input{flex:1}.pw .btn{flex:none}
 input[type=email],input[type=password]{background:var(--felt);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--cream);font-size:16px;width:100%;min-width:0}
 nav button{border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:700;padding:8px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:3px}
 nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -157,7 +158,7 @@ textarea{min-height:70px;resize:vertical}
 .prize:hover{border-color:var(--gold)}
 .prize .ph{aspect-ratio:1;width:100%;object-fit:cover;background:var(--felt-3);display:block}
 .prize div.ph{display:grid;place-items:center}
-.prize div.ph svg{width:46%;opacity:.55}
+.prize div.ph .logo{width:46%;border-radius:22%;opacity:.5}
 .prize .in{padding:9px 10px 11px;display:flex;flex-direction:column;gap:4px}
 .prize b{overflow-wrap:anywhere;line-height:1.3}
 .prize .sub{font-size:12px;font-variant-numeric:tabular-nums}
@@ -221,7 +222,7 @@ dialog::backdrop{background:rgba(3,14,10,.7)}
 "use strict";
 /* ---------- state ---------- */
 const now=new Date();
-const S={lang:"en",tab:"home",plays:[],budget:10000,loaded:false,loadFailed:false,live:null,names:{},me:null,filter:"all",
+const S={lang:"en",tab:"home",plays:[],budget:10000,loaded:false,loadFailed:false,live:null,names:{},members:{},me:null,filter:"all",
   cal:{y:now.getFullYear(),m:now.getMonth(),sel:null}};
 let sb=null,session=null,igFile=null;
 const CFG=window.CC_CONFIG||{};
@@ -249,7 +250,7 @@ const TABS=[["home","Home","ホーム",'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h
  ["calendar","Calendar","カレンダー",'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'],
  ["tips","Tips","コツ",'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>']];
 
-const LOGO=`<svg class="logo" viewBox="0 0 120 120" role="img" aria-label="Crane Clubb"><circle cx="60" cy="60" r="56" fill="#0B2A20" stroke="#E8B84A" stroke-width="4"/><path d="M60 6v24" stroke="#E8B84A" stroke-width="4"/><rect x="50" y="28" width="20" height="10" rx="3" fill="#E8B84A"/><path d="M53 38C30 44 26 66 42 82M67 38c23 6 27 28 11 44" fill="none" stroke="#E8B84A" stroke-width="5" stroke-linecap="round"/><path d="M60 78 44 54l14 12z" fill="#3FBF8A"/><path d="M60 78 76 54 62 66z" fill="#8FE0BC"/><path d="M48 82h24L60 66z" fill="#F4EDD8"/><path d="M48 82 36 70l6-1z" fill="#8FE0BC"/><path d="M72 82l13-13-9 3z" fill="#3FBF8A"/></svg>`;
+const LOGO=`<img class="logo" src="icon-192.png?v=2" alt="Crane Clubb">`;
 
 /* ---------- tips content ---------- */
 const TIPS=[
@@ -293,7 +294,17 @@ const PHRASES=[
 /* ---------- helpers ---------- */
 let toastT;
 function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
-function who(id){if(!id)return "";if(id===S.me)return L("Me","わたし");return S.names[id]||L("Partner","パートナー")}
+function who(id){if(!id)return "";if(id===S.me)return L("Me","わたし");return S.members[id]||S.names[id]||L("Partner","パートナー")}
+function others(){return Object.keys(S.members).filter(i=>i!==S.me)}
+function players(){const ids=[S.me||"p1",...others()];if(ids.length<2)ids.push("p2");return ids}
+// "p2" stands for the partner before she has an account; once there are exactly two members it becomes her id.
+function fixId(id,by){if(id!=="p2")return id;const m=Object.keys(S.members);if(m.length!==2)return id;return m.find(i=>i!==by)||id}
+function fixMap(o,by){if(!o)return o;const r={};for(const k in o){const n=fixId(k,by);r[n]=(r[n]||0)+o[k]}return r}
+function share(p){ // who got it, and each person's plays and yen for one record
+  const owner=p.player||p.gotBy||p.by||"";
+  return {got:p.won?(p.gotBy||owner):"",taps:p.taps&&Object.keys(p.taps).length?p.taps:{[owner]:num(p.plays)},spent:p.spentBy&&Object.keys(p.spentBy).length?p.spentBy:{[owner]:num(p.spent)}};
+}
+function tapLine(p){const t=share(p).taps,ids=Object.keys(t).filter(i=>i&&t[i]);return ids.length>1?ids.map(i=>`${who(i)} ${t[i]}`).join(" · "):ids.length?who(ids[0]):""}
 function photoSrc(p){return p.photoPath&&sb?sb.storage.from("photos").getPublicUrl(p.photoPath).data.publicUrl:""}
 function title(p){return p.prize||L("Unnamed prize","名前なし")}
 function sorted(){return [...S.plays].sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0))}
@@ -361,9 +372,11 @@ function renderHome(){
   if(queue.length)h+=`<div class="card"><h2>${L("Not on Instagram yet","まだインスタに未投稿")}</h2><div class="list">${queue.slice(0,4).map(p=>`<div class="item"><span class="txt"><b>${esc(title(p))}</b><span>${esc(fd(p.date))}</span></span><button type="button" class="btn sm gold" data-ig="${esc(p.id)}">${L("Caption","投稿文")}</button></div>`).join("")}</div>${queue.length>4?`<p class="sub" style="margin-top:8px">${L(`and ${queue.length-4} more in Prizes`,`ほか${queue.length-4}件は「景品」に`)}</p>`:""}</div>`;
 
   // scoreboard
-  const byWho=[...groupBy(all,"by")].map(([id,l])=>[id,agg(l)]);
-  if(byWho.length>1){const mx=Math.max(1,...byWho.map(x=>x[1].wins));
-    h+=`<div class="card"><h2>${L("Scoreboard","スコアボード")}</h2><p class="sub">${L("Prizes won, by who logged the play","記録した人ごとのゲット数")}</p>${barRows(byWho.sort((a,b)=>b[1].wins-a[1].wins).map(([id,a])=>[who(id),a.wins/mx*100,`${a.wins}${L(a.wins===1?" prize":" prizes","個")} · ${yen(a.spent)}`]))}</div>`;}
+  const sc={};const cell=id=>sc[id]||(sc[id]={wins:0,plays:0,spent:0});
+  for(const p of all){const sh=share(p);if(sh.got)cell(sh.got).wins++;for(const k in sh.taps)if(k)cell(k).plays+=sh.taps[k];for(const k in sh.spent)if(k)cell(k).spent+=sh.spent[k]}
+  const byWho=Object.entries(sc);
+  if(byWho.length){const mx=Math.max(1,...byWho.map(x=>x[1].wins));
+    h+=`<div class="card"><h2>${L("Scoreboard","スコアボード")}</h2><p class="sub">${L("Prizes each of you got, with your plays and yen","それぞれのゲット数、プレイ回数、金額")}</p>${barRows(byWho.sort((a,b)=>b[1].wins-a[1].wins).map(([id,a])=>[who(id),a.wins/mx*100,`${a.wins}${L(a.wins===1?" prize":" prizes","個")} · ${a.plays}${L(" plays","回")} · ${yen(a.spent)}`]))}</div>`;}
 
   // months
   const months=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);const k=d.getFullYear()+"-"+pad(d.getMonth()+1);months.push([k,d.getMonth()+1,agg(all.filter(p=>(p.date||"").startsWith(k))).spent])}
@@ -387,8 +400,10 @@ function renderPlay(){
   const l=S.live,arcades=[...new Set(S.plays.map(p=>(p.arcade||"").trim()).filter(Boolean))];
   const prices=[100,200,300],pc=l.pc||!prices.includes(l.price);
   const deals=[[0,0],[3,500],[6,500]],di=deals.findIndex(d=>d[0]===l.dealPlays&&d[1]===l.dealPrice),dc=l.dc||di<0;
+  const pl=players();if(!pl.includes(l.player))l.player=pl[0];
   $("v-play").innerHTML=`<div class="card stage">
-    <div style="text-align:center"><div class="count" id="l-count"></div><div class="spent" id="l-spent"></div></div>
+    <div class="optrow" style="align-items:center"><div class="lab">${L("Who is playing now?","いまプレイしているのは？")}</div><div class="chips" role="group">${pl.map(id=>`<button type="button" class="chip" data-player="${esc(id)}" aria-pressed="${l.player===id}">${esc(who(id))}</button>`).join("")}</div></div>
+    <div style="text-align:center"><div class="count" id="l-count"></div><div class="spent" id="l-spent"></div><div class="sub" id="l-who"></div></div>
     <button type="button" class="coin" id="l-tap">${L("TAP","タップ")}<small id="l-tapsub"></small></button>
     <div style="width:100%"><div class="meter" id="l-meter"><i></i></div><div class="sub" id="l-limtxt" style="margin-top:6px;text-align:center"></div></div>
     <div class="row" style="justify-content:center"><button type="button" class="btn sm" id="l-undo">${L("Undo last","1回戻す")}</button><button type="button" class="btn sm" id="l-deal"></button><button type="button" class="btn sm ghost" id="l-reset">${L("Reset","リセット")}</button></div>
@@ -414,6 +429,7 @@ function updatePlay(pop){
   c.textContent=L(l.plays+(l.plays===1?" play":" plays"),l.plays+"回");
   if(pop){c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop")}
   $("l-spent").textContent=yen(l.spent);
+  $("l-who").textContent=players().map(id=>who(id)+" "+((l.by&&l.by[id])||[0])[0]+L("","回")).join(" · ");
   $("l-tapsub").textContent=L("1 play · ","1プレイ ")+yen(l.price);
   const dl=$("l-deal");dl.hidden=!(l.dealPlays>0&&l.dealPrice>0);dl.textContent=L(`${l.dealPlays} plays for ${yen(l.dealPrice)}`,`${yen(l.dealPrice)}で${l.dealPlays}回`);
   const m=$("l-meter"),hit=l.limit>0&&l.spent>=l.limit;
@@ -425,7 +441,7 @@ function updatePlay(pop){
   saveLive();
 }
 function saveLive(){try{localStorage.setItem("cc.live",JSON.stringify(S.live))}catch(e){}}
-function tap(n,cost){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}const l=S.live;l.plays+=n;l.spent+=cost;(l.hist=l.hist||[]).push([n,cost]);updatePlay(true)}
+function tap(n,cost){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}const l=S.live,pid=l.player||players()[0],b=(l.by=l.by||{});b[pid]=b[pid]||[0,0];b[pid][0]+=n;b[pid][1]+=cost;l.plays+=n;l.spent+=cost;(l.hist=l.hist||[]).push([n,cost,pid]);updatePlay(true)}
 
 /* ---------- prizes ---------- */
 function renderPrizes(){
@@ -436,7 +452,7 @@ function renderPrizes(){
    <div class="chips">${F.map(f=>`<button type="button" class="chip" data-filter="${f[0]}" aria-pressed="${S.filter===f[0]}">${L(f[1],f[2])}</button>`).join("")}</div>
    ${list.length?`<div class="grid">${list.map(p=>{const src=photoSrc(p);return `<button type="button" class="prize" data-open="${esc(p.id)}">${src?`<img class="ph" src="${esc(src)}" alt="" loading="lazy">`:`<div class="ph">${LOGO}</div>`}
      <div class="in"><b>${esc(title(p))}</b><span class="sub">${esc(fd(p.date))} · ${num(p.plays)}${L(" plays","回")} · ${yen(p.spent)}</span>
-     <span class="row" style="gap:4px"><span class="pill ${p.won?"win":"lost"}">${p.won?L("Got it","ゲット"):L("Missed","残念")}</span>${p.won&&p.posted?`<span class="pill ok">${L("Posted","投稿済み")}</span>`:""}</span></div></button>`}).join("")}</div>`
+     <span class="row" style="gap:4px"><span class="pill ${p.won?"win":"lost"}">${p.won?L("Got it","ゲット"):L("Missed","残念")}</span>${p.won&&share(p).got?`<span class="pill">${esc(who(share(p).got))}</span>`:""}${p.won&&p.posted?`<span class="pill ok">${L("Posted","投稿済み")}</span>`:""}</span></div></button>`}).join("")}</div>`
    :`<p class="empty">${!S.loaded?L("Loading…","読み込み中…"):S.plays.length?L("Nothing matches this filter.","この条件の記録はありません。"):L("Prizes and misses you save will show up here, with their photos.","保存した景品と失敗が、写真付きでここに並びます。")}</p>`}`;
 }
 
@@ -479,6 +495,7 @@ function openForm(p,fromLive){
   const isNew=!p.id;formCtx={p,fromLive,isNew};const src=photoSrc(p),more=!!(p.value||p.notes||(p.tags||[]).length);
   openSheet(`<h2>${isNew?L("Save this play","プレイを保存"):L("Edit play","記録を編集")}</h2>
    <div class="seg" role="group" aria-label="${L("Result","結果")}"><button type="button" class="chip" id="f-won" aria-pressed="${!!p.won}">${L("Got it!","ゲット！")}</button><button type="button" class="chip" id="f-lost" aria-pressed="${!p.won}">${L("Missed","残念")}</button></div>
+   <div class="optrow"><div class="lab" id="f-gotlab">${p.won?L("Who got it?","だれがゲット？"):L("Who played?","だれがプレイ？")}</div><div class="chips" id="f-got" role="group">${players().map(id=>`<button type="button" class="chip" data-got="${esc(id)}" aria-pressed="${(p.gotBy||p.player||p.by||S.me)===id}">${esc(who(id))}</button>`).join("")}</div></div>
    <label class="f">${L("Prize","景品")}<input type="text" id="f-prize" value="${esc(p.prize||"")}"></label>
    <div class="photo-pick"><img id="f-prev" alt="" ${src?`src="${esc(src)}"`:"hidden"}><label class="btn grow">${src?L("Change photo","写真を変更"):L("Add a photo","写真を追加")}<input type="file" id="f-photo" accept="image/*" class="vh"></label></div>
    <div class="fields">
@@ -514,6 +531,8 @@ async function saveForm(){
     machine:$("f-machine").value,cat:$("f-cat").value,plays:num($("f-plays").value),spent:num($("f-spent").value),value:num($("f-value").value),
     tags:[...document.querySelectorAll("#f-tags [aria-pressed=true]")].map(b=>b.dataset.tag),notes:$("f-notes").value.trim(),
     posted:!!p.posted,by:p.by||S.me||"",byName:p.by&&p.by!==S.me?(p.byName||""):myName(),createdAt:p.createdAt||Date.now()};
+  {const g=document.querySelector("#f-got [aria-pressed=true]"),gid=g?g.dataset.got:(S.me||"");rec.player=gid;rec.gotBy=rec.won?gid:"";
+   if(!formCtx.fromLive&&(!p.taps||Object.keys(p.taps).length<2)){delete rec.taps;delete rec.spentBy}}
   try{
     const f=$("f-photo")&&$("f-photo").files[0];
     if(f){const path=rec.id+"-"+Date.now().toString(36)+".jpg",old=rec.photoPath;
@@ -529,7 +548,7 @@ async function saveForm(){
 function openDetail(id){
   const p=S.plays.find(x=>x.id===id);if(!p)return;const src=photoSrc(p);
   const rows=[[L("Result","結果"),p.won?L("Got it","ゲット"):L("Missed","残念")],[L("Date","日付"),fd(p.date)],[L("Arcade","お店"),p.arcade],[L("Machine","台"),nameOf(MACHINES,p.machine)],[L("Prize type","種類"),nameOf(CATS,p.cat)],
-   [L("Plays","回数"),num(p.plays)],[L("Spent","金額"),yen(p.spent)],[L("Worth","価値"),p.value?yen(p.value):""],[L("Techniques","テクニック"),(p.tags||[]).map(t=>nameOf(TAGS,t)).filter(Boolean).join(", ")],[L("Logged by","記録者"),who(p.by)],[L("Notes","メモ"),p.notes]].filter(r=>r[1]!==""&&r[1]!=null);
+   [L("Plays","回数"),num(p.plays)],[L("Spent","金額"),yen(p.spent)],[L("Worth","価値"),p.value?yen(p.value):""],[L("Techniques","テクニック"),(p.tags||[]).map(t=>nameOf(TAGS,t)).filter(Boolean).join(", ")],[p.won?L("Got by","ゲットした人"):L("Played by","プレイした人"),p.won?who(share(p).got):tapLine(p)],[p.won?L("Plays by","プレイ回数"):"",p.won?tapLine(p):""],[L("Logged by","記録者"),who(p.by)],[L("Notes","メモ"),p.notes]].filter(r=>r[1]!==""&&r[1]!=null);
   openSheet(`${src?`<img class="photo" src="${esc(src)}" alt="${esc(title(p))}">`:""}<h2>${esc(title(p))}</h2>
    <dl class="kv">${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
    <div class="row">${p.won?`<button type="button" class="btn gold grow" data-ig="${esc(p.id)}">${L("Instagram caption","インスタ投稿文")}</button>`:""}<button type="button" class="btn grow" data-edit="${esc(p.id)}">${L("Edit","編集")}</button></div>
@@ -572,6 +591,9 @@ document.addEventListener("click",async e=>{
   if("close" in d){closeSheet();return}
   if(d.act==="budget"){openBudget();return}
   if(d.act==="account"){openAccount();return}
+  if(d.pw){const i=$(d.pw),show=i.type==="password";i.type=show?"text":"password";t.setAttribute("aria-pressed",show);t.textContent=show?L("Hide","隠す"):L("Show","表示");return}
+  if(d.player){S.live.player=d.player;renderPlay();return}
+  if(d.got){document.querySelectorAll("#f-got [data-got]").forEach(b=>b.setAttribute("aria-pressed",b===t));return}
   if(d.auth){authAction(d.auth,t);return}
   if(d.act==="add"){openForm({won:true,machine:"two",cat:"plush",date:S.cal.sel&&S.tab==="calendar"?S.cal.sel:today()},false);return}
   if(d.open){openDetail(d.open);return}
@@ -590,10 +612,10 @@ document.addEventListener("click",async e=>{
   switch(t.id){
     case "l-tap":tap(1,num(S.live.price));break;
     case "l-deal":tap(num(S.live.dealPlays),num(S.live.dealPrice));break;
-    case "l-undo":{const h=S.live.hist&&S.live.hist.pop();if(h){S.live.plays-=h[0];S.live.spent-=h[1];updatePlay()}break}
+    case "l-undo":{const h=S.live.hist&&S.live.hist.pop();if(h){S.live.plays-=h[0];S.live.spent-=h[1];const b=S.live.by&&S.live.by[h[2]];if(b){b[0]-=h[0];b[1]-=h[1]}updatePlay()}break}
     case "l-reset":if(t.dataset.armed2){const a=S.live.arcade;S.live=newLive();S.live.arcade=a;renderPlay()}else{t.dataset.armed2="1";t.textContent=L("Tap again to clear","もう一度で消去")}break;
-    case "l-won":case "l-lost":{const l=S.live;openForm({won:t.id==="l-won",prize:l.prize,arcade:l.arcade,machine:l.machine,cat:"plush",plays:l.plays,spent:l.spent,date:today()},true);break}
-    case "f-won":case "f-lost":$("f-won").setAttribute("aria-pressed",t.id==="f-won");$("f-lost").setAttribute("aria-pressed",t.id==="f-lost");break;
+    case "l-won":case "l-lost":{const l=S.live;openForm({won:t.id==="l-won",prize:l.prize,arcade:l.arcade,machine:l.machine,cat:"plush",plays:l.plays,spent:l.spent,date:today(),gotBy:l.player,player:l.player,taps:Object.fromEntries(Object.entries(l.by||{}).filter(e=>e[1][0]>0).map(e=>[e[0],e[1][0]])),spentBy:Object.fromEntries(Object.entries(l.by||{}).filter(e=>e[1][1]>0).map(e=>[e[0],e[1][1]]))},true);break}
+    case "f-won":case "f-lost":$("f-won").setAttribute("aria-pressed",t.id==="f-won");$("f-lost").setAttribute("aria-pressed",t.id==="f-lost");$("f-gotlab").textContent=t.id==="f-won"?L("Who got it?","だれがゲット？"):L("Who played?","だれがプレイ？");break;
     case "f-save":saveForm();break;
     case "ig-share":{const text=$("ig-text").value;try{await navigator.clipboard.writeText(text)}catch(x){}
       const files=igFile?[igFile]:[];const data=files.length&&navigator.canShare&&navigator.canShare({files})?{files,text}:{text};
@@ -623,7 +645,7 @@ function renderAuth(){
   a.innerHTML=`<div class="hero">${LOGO}<b>${L("CRANE CLUBB","クレーンクラブ")}</b><span class="sub">${L("Our crane game log","ふたりのクレーンゲーム記録")}</span></div>
    ${up?`<label class="f">${L("Your name","名前")}<input type="text" id="a-name" autocomplete="nickname" value="${esc(keep.n||"")}"></label>`:""}
    <label class="f">${L("Email","メールアドレス")}<input type="email" id="a-email" autocomplete="email" value="${esc(keep.e||"")}"></label>
-   <label class="f">${L("Password","パスワード")}<input type="password" id="a-pass" autocomplete="${up?"new-password":"current-password"}"></label>
+   <label class="f">${L("Password","パスワード")}<span class="pw"><input type="password" id="a-pass" autocomplete="${up?"new-password":"current-password"}"><button type="button" class="btn sm" data-pw="a-pass" aria-pressed="false">${L("Show","表示")}</button></span></label>
    <button type="button" class="btn gold" data-auth="${up?"up":"in"}">${up?L("Create account","アカウントを作る"):L("Log in","ログイン")}</button>
    <div class="msg" id="a-msg">${esc(authMsg)}</div>
    <div class="row" style="justify-content:center"><button type="button" class="link" data-auth="mode">${up?L("I already have an account","アカウントを持っています"):L("Create an account","アカウントを作る")}</button>
@@ -635,7 +657,7 @@ async function authAction(kind,btn){
   if(kind==="save"){const name=$("ac-name").value.trim(),pw=$("ac-pass").value,upd={};if(name)upd.data={name};if(pw)upd.password=pw;
     if(pw&&pw.length<8){toast(L("Use at least 8 characters.","8文字以上にしてください。"));return}
     const r=await sb.auth.updateUser(upd);if(r.error){toast(r.error.message);return}
-    if(r.data&&r.data.user&&session)session.user=r.data.user;closeSheet();renderChrome();toast(L("Saved.","保存しました。"));return}
+    if(r.data&&r.data.user&&session)session.user=r.data.user;closeSheet();queueReload();renderChrome();toast(L("Saved.","保存しました。"));return}
   const email=($("a-email").value||"").trim(),pass=$("a-pass")?$("a-pass").value:"";
   const say=m=>{authMsg=m;const e=$("a-msg");if(e)e.textContent=m};
   if(!email){say(L("Enter your email.","メールアドレスを入れてください。"));return}
@@ -652,7 +674,7 @@ async function authAction(kind,btn){
 function openAccount(recover){
   openSheet(`<h2>${recover?L("Set a new password","新しいパスワードを設定"):L("Account","アカウント")}</h2><p class="sub">${esc(session&&session.user.email||"")}</p>
    <label class="f">${L("Your name","名前")}<input type="text" id="ac-name" value="${esc(myName())}"></label>
-   <label class="f">${L("New password (leave empty to keep)","新しいパスワード（変えない場合は空欄）")}<input type="password" id="ac-pass" autocomplete="new-password"></label>
+   <label class="f">${L("New password (leave empty to keep)","新しいパスワード（変えない場合は空欄）")}<span class="pw"><input type="password" id="ac-pass" autocomplete="new-password"><button type="button" class="btn sm" data-pw="ac-pass" aria-pressed="false">${L("Show","表示")}</button></span></label>
    <div class="row"><button type="button" class="btn grow" data-close>${L("Close","閉じる")}</button><button type="button" class="btn gold grow" data-auth="save">${L("Save","保存")}</button></div>
    ${recover?"":`<button type="button" class="btn danger" data-auth="out">${L("Log out","ログアウト")}</button>`}`);
 }
@@ -663,13 +685,18 @@ function queueReload(){clearTimeout(reloadT);reloadT=setTimeout(reload,250)}
 async function reload(){
   if(!sb||!session)return;
   try{
-    const [a,b]=await Promise.all([sb.from("plays").select("id,data"),sb.from("settings").select("id,data").eq("id","main").maybeSingle()]);
+    const [a,b]=await Promise.all([sb.from("plays").select("id,data"),sb.from("settings").select("id,data")]);
     if(a.error)throw a.error;
     S.plays=(a.data||[]).map(r=>({...r.data,id:r.id}));S.loaded=true;S.loadFailed=false;
     S.names={};for(const p of [...S.plays].sort((x,y)=>(x.createdAt||0)-(y.createdAt||0)))if(p.by&&p.byName)S.names[p.by]=p.byName;
-    if(b.data&&b.data.data){const v=Number(b.data.data.monthlyBudget);if(isFinite(v))S.budget=v}
+    const rows=b.data||[],main=rows.find(r=>r.id==="main"),mem=rows.find(r=>r.id==="members");
+    if(main&&main.data){const v=Number(main.data.monthlyBudget);if(isFinite(v))S.budget=v}
+    if(!b.error){S.members=(mem&&mem.data)||{};
+      if(S.me&&myName()&&S.members[S.me]!==myName()){S.members={...S.members,[S.me]:myName()};sb.from("settings").upsert({id:"members",data:S.members}).then(()=>{})}}
+    S.plays=S.plays.map(p=>({...p,gotBy:fixId(p.gotBy,p.by),player:fixId(p.player,p.by),taps:fixMap(p.taps,p.by),spentBy:fixMap(p.spentBy,p.by)}));
   }catch(e){if(!S.loaded){S.loaded=true;S.loadFailed=true}}
   renderChrome();renderData();
+  if(S.tab!=="play"||!/^(INPUT|SELECT)$/.test((document.activeElement||{}).tagName||""))renderPlay();
   if(S.tab!=="play"){const dl=$("arcades");if(dl)dl.innerHTML=[...new Set(S.plays.map(p=>(p.arcade||"").trim()).filter(Boolean))].map(a=>`<option value="${esc(a)}">`).join("")}
 }
 function connect(){
