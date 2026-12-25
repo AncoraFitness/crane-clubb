@@ -430,7 +430,8 @@ function renderHome(){
     h+=`<div class="card"><h2>${L("Together","ふたりで")}</h2>
      <div class="big" style="margin-top:4px">${tot.wins} <small>${L(tot.wins===1?"prize won as a team":"prizes won as a team","個をチームでゲット")}</small></div>
      <div class="teambar" role="img" aria-label="${esc(ids.map(id=>who(id)+" "+sc[id].plays).join(", "))}">${ids.map((id,n)=>sc[id].plays?`<i style="flex:${sc[id].plays};background:${col[n%4]}"></i>`:"").join("")}</div>
-     <div class="teamkey">${ids.map((id,n)=>`<span><i style="background:${col[n%4]}"></i><b>${esc(who(id))}</b> ${sc[id].plays}${L(" plays","回")} · ${yen(sc[id].spent)}</span>`).join("")}</div>
+     <div class="teamkey">${ids.map((id,n)=>`<span><i style="background:${col[n%4]}"></i><b>${esc(who(id))}</b> ${sc[id].plays}${L(" plays","回")}</span>`).join("")}</div>
+     <p class="sub" style="margin-top:8px">${L("Spent together: ","ふたりで使った金額：")}<b style="color:var(--cream)">${yen(tot.spent)}</b></p>
      <p class="sub" style="margin-top:8px">${L("Final grab: ","最後のひと押し：")}${esc(ids.filter(id=>sc[id].wins).map(id=>who(id)+" "+sc[id].wins).join(" · ")||"–")}</p></div>`;}
 
   h+=`<details class="more-stats" data-k="recentOpen" ${S.recentOpen?"open":""}><summary class="btn">${L("Previous prizes and plays","これまでの景品とプレイ")}</summary><div class="more-in"><div class="list" style="margin-top:0">${sorted().slice(0,5).map(itemRow).join("")}</div>
