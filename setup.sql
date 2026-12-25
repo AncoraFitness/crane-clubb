@@ -13,6 +13,9 @@ create table if not exists public.settings (
 alter table public.plays enable row level security;
 alter table public.settings enable row level security;
 
+-- Let the app reach the tables (needed when "Grant API access to new tables automatically" is off).
+grant select, insert, update, delete on public.plays, public.settings to authenticated;
+
 -- Only people who are logged in can read or change anything.
 create policy "logged in: plays" on public.plays for all to authenticated using (true) with check (true);
 create policy "logged in: settings" on public.settings for all to authenticated using (true) with check (true);
