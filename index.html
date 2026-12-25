@@ -28,7 +28,7 @@
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--felt);color:var(--cream);font-family:var(--body);font-size:15px;line-height:1.5;display:flex;justify-content:center}
-#app{width:100%;max-width:520px;height:100%;height:100dvh;padding-top:env(safe-area-inset-top);display:flex;flex-direction:column;min-width:0}
+#app{background:radial-gradient(130% 46% at 50% -8%,#1B5A43 0%,rgba(11,42,32,0) 70%) no-repeat;width:100%;max-width:520px;height:100%;height:100dvh;padding-top:env(safe-area-inset-top);display:flex;flex-direction:column;min-width:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -46,7 +46,7 @@ h2{font-family:var(--display);font-weight:400;font-size:17px;color:var(--gold);t
 
 #banner{background:var(--felt-3);border-bottom:1px solid var(--line);padding:8px 16px;font-size:13px;color:var(--cream);flex:none}
 main{flex:1;overflow-y:auto;min-height:0}
-.view{padding:16px;display:flex;flex-direction:column;gap:14px}
+.view{padding:16px 16px 40px;display:flex;flex-direction:column;gap:14px}
 .view[hidden]{display:none}
 
 /* nav */
@@ -65,9 +65,23 @@ input[type=email],input[type=password]{background:var(--felt);border:1px solid v
 nav button{border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:700;padding:8px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:3px}
 nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-current="page"]{color:var(--gold)}
+nav button[data-tab="play"]{color:var(--gold)}
+nav button[data-tab="play"] svg{width:50px;height:50px;padding:11px;margin-top:-24px;border-radius:50%;background:linear-gradient(180deg,#F1C963,var(--gold));color:var(--gold-ink);stroke-width:2;box-shadow:0 0 0 5px var(--felt-2),0 0 20px rgba(232,184,74,.45)}
+.cta{display:flex;align-items:center;gap:12px}
+.cta .txt{flex:1;min-width:0}.cta b{display:block;font-family:var(--display);font-weight:400;color:var(--gold);font-size:18px}
+details.fold{border-radius:14px}
+details.fold summary{font-family:var(--body);font-weight:700;color:var(--cream);font-size:14px}
+details.fold .fields{padding-bottom:14px}
+details.fold>div{padding-bottom:14px;display:flex;flex-direction:column;gap:12px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.photo-pick{display:flex;gap:12px;align-items:center}
+.photo-pick img{width:72px;height:72px;border-radius:10px;object-fit:cover;border:1px solid var(--line)}
+.photo-pick img[hidden]{display:none}
+.photo-pick label:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.optrow{display:flex;flex-direction:column;gap:6px}
 
 /* pieces */
-.card{background:var(--felt-2);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.card{background:linear-gradient(180deg,#154233,#113528);box-shadow:inset 0 1px 0 rgba(244,237,216,.05);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
 .lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
 .big{font-family:var(--display);font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
 .big small{font-family:var(--body);font-size:13px;color:var(--muted)}
@@ -80,9 +94,11 @@ nav button[aria-current="page"]{color:var(--gold)}
 .warn{color:var(--miss);font-weight:700;font-size:13px}
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .tiles .card{padding:11px 12px}
-.tiles b{display:block;font-family:var(--display);font-weight:400;font-size:21px;font-variant-numeric:tabular-nums;margin-top:2px}
+.tiles b{color:var(--gold);display:block;font-family:var(--display);font-weight:400;font-size:21px;font-variant-numeric:tabular-nums;margin-top:2px}
 .btn{border:1px solid var(--line);background:var(--felt-3);color:var(--cream);border-radius:10px;padding:10px 14px;font-weight:700;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px}
-.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.btn.gold{background:linear-gradient(180deg,#F1C963,var(--gold));border-color:var(--gold);color:var(--gold-ink);box-shadow:0 2px 0 #A87A22}
+.btn.gold:active{transform:translateY(2px);box-shadow:none}
+.btn.xl{min-height:56px;font-size:17px;border-radius:14px}
 .btn.ghost{background:transparent}
 .btn.danger{border-color:var(--miss);color:var(--miss);background:transparent}
 .btn.sm{padding:6px 10px;min-height:34px;font-size:13px}
@@ -124,7 +140,7 @@ textarea{min-height:70px;resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);background:var(--felt);color:var(--cream);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700}
 .chip[aria-pressed="true"],.chip.on{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
-.stage{display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 14px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 14px}
 .coin{width:190px;height:190px;border-radius:50%;border:0;background:radial-gradient(circle at 34% 28%,#F6D888 0 12%,var(--gold) 46%,#C9952B 100%);color:var(--gold-ink);font-family:var(--display);font-size:38px;line-height:1.05;display:grid;place-content:center;text-align:center;
   box-shadow:0 0 0 6px var(--felt-2),0 0 0 9px var(--gold),0 0 44px rgba(232,184,74,.5);transition:transform .08s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
 .coin small{display:block;font-family:var(--body);font-weight:700;font-size:13px;margin-top:6px}
@@ -217,6 +233,9 @@ const yen=n=>"¥"+Math.round(Number(n)||0).toLocaleString("en-US");
 const pad=n=>String(n).padStart(2,"0");
 const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const today=()=>ymd(new Date());
+function fd(k){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(k||"");if(!m)return k||"";const y=+m[1],mo=+m[2],d=+m[3],same=y===new Date().getFullYear();
+  if(S.lang==="ja")return (same?"":y+"年")+mo+"月"+d+"日";
+  return new Date(y,mo-1,d).toLocaleDateString("en-US",same?{month:"short",day:"numeric"}:{month:"short",day:"numeric",year:"numeric"})}
 const num=v=>{const n=Number(v);return isFinite(n)&&n>0?n:0};
 const newLive=()=>({arcade:"",machine:"two",prize:"",price:100,limit:1500,dealPlays:6,dealPrice:500,plays:0,spent:0});
 
@@ -299,6 +318,7 @@ function showTab(t,fromHash){
   for(const x of TABS)$("v-"+x[0]).hidden=x[0]!==t;
   document.querySelectorAll("#nav button").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   if(!fromHash){try{if(location.hash!=="#"+t)location.hash=t}catch(e){}}
+  if(t==="home")renderHome();
   $("main").scrollTop=0;
 }
 
@@ -309,7 +329,7 @@ function barRows(rows){ // rows: [label, pct 0-100, text]
 function itemRow(p){
   const src=photoSrc(p);
   return `<button type="button" class="item" data-open="${esc(p.id)}">${src?`<img class="thumb" src="${esc(src)}" alt="">`:""}
-   <span class="txt"><b>${esc(title(p))}</b><span>${esc(p.date||"")} · ${esc(p.arcade||nameOf(MACHINES,p.machine))} · ${num(p.plays)}${L(" plays","回")} · ${yen(p.spent)}</span></span>
+   <span class="txt"><b>${esc(title(p))}</b><span>${esc(fd(p.date))} · ${esc(p.arcade||nameOf(MACHINES,p.machine))} · ${num(p.plays)}${L(" plays","回")} · ${yen(p.spent)}</span></span>
    <span class="pill ${p.won?"win":"lost"}">${p.won?L("Got it","ゲット"):L("Missed","残念")}</span></button>`;
 }
 function renderHome(){
@@ -320,10 +340,13 @@ function renderHome(){
    <div class="big">${yen(Math.abs(left))} <small>${over?L("over your "+yen(S.budget)+" budget",yen(S.budget)+" の予算オーバー"):L("left of "+yen(S.budget),"残り / "+yen(S.budget))}</small></div>
    <div class="meter ${over?"over":""}"><i style="width:${pct}%"></i></div>
    <div class="sub" style="margin-top:8px">${over?`<span class="warn">! ${L("Over budget.","予算オーバー。")}</span> `:""}${L(`${yen(month.spent)} spent on ${month.plays} ${month.plays===1?"play":"plays"}, ${month.wins} ${month.wins===1?"prize":"prizes"}`,`${month.plays}回プレイで${yen(month.spent)}、景品${month.wins}個`)}</div></div>`;
+  const lv=S.live;
+  h=(lv&&lv.plays>0?`<div class="card cta"><div class="txt"><div class="lab">${L("Play in progress","プレイ中")}</div><b>${L(lv.plays+(lv.plays===1?" play":" plays"),lv.plays+"回")} · ${yen(lv.spent)}</b></div><button type="button" class="btn gold" data-tab="play">${L("Continue","続ける")}</button></div>`
+    :`<button type="button" class="btn gold xl" data-tab="play">${L("Start a play","プレイを始める")}</button>`)+h;
   if(!S.loaded){h+=`<div class="card empty">${L("Loading your plays…","読み込み中…")}</div>`;v.innerHTML=h;return}
   if(!all.length){
     h+=`<div class="card"><h2>${L("No plays logged yet","まだ記録がありません")}</h2><p class="sub" style="margin-top:6px">${L("At the machine, open Play and tap the gold coin once per try. When you finish, save what happened and add a photo. Your stats and calendar fill in from there.","台の前で「プレイ」を開いて、1回ごとに金のコインをタップ。終わったら結果と写真を保存。統計とカレンダーが自動で増えていきます。")}</p>
-     <div class="row" style="margin-top:12px"><button type="button" class="btn gold grow" data-tab="play">${L("Start a play","プレイを始める")}</button><button type="button" class="btn grow" data-act="add">${L("Log a past play","過去の記録を追加")}</button></div></div>`;
+     <div class="row" style="margin-top:12px"><button type="button" class="btn grow" data-act="add">${L("Log a past play","過去の記録を追加")}</button></div></div>`;
     v.innerHTML=h;return;
   }
   h+=`<div class="tiles">
@@ -335,7 +358,7 @@ function renderHome(){
 
   // to post
   const queue=sorted().filter(p=>p.won&&!p.posted);
-  if(queue.length)h+=`<div class="card"><h2>${L("Not on Instagram yet","まだインスタに未投稿")}</h2><div class="list">${queue.slice(0,4).map(p=>`<div class="item"><span class="txt"><b>${esc(title(p))}</b><span>${esc(p.date||"")}</span></span><button type="button" class="btn sm gold" data-ig="${esc(p.id)}">${L("Caption","投稿文")}</button></div>`).join("")}</div>${queue.length>4?`<p class="sub" style="margin-top:8px">${L(`and ${queue.length-4} more in Prizes`,`ほか${queue.length-4}件は「景品」に`)}</p>`:""}</div>`;
+  if(queue.length)h+=`<div class="card"><h2>${L("Not on Instagram yet","まだインスタに未投稿")}</h2><div class="list">${queue.slice(0,4).map(p=>`<div class="item"><span class="txt"><b>${esc(title(p))}</b><span>${esc(fd(p.date))}</span></span><button type="button" class="btn sm gold" data-ig="${esc(p.id)}">${L("Caption","投稿文")}</button></div>`).join("")}</div>${queue.length>4?`<p class="sub" style="margin-top:8px">${L(`and ${queue.length-4} more in Prizes`,`ほか${queue.length-4}件は「景品」に`)}</p>`:""}</div>`;
 
   // scoreboard
   const byWho=[...groupBy(all,"by")].map(([id,l])=>[id,agg(l)]);
@@ -362,23 +385,27 @@ function renderHome(){
 /* ---------- play ---------- */
 function renderPlay(){
   const l=S.live,arcades=[...new Set(S.plays.map(p=>(p.arcade||"").trim()).filter(Boolean))];
-  $("v-play").innerHTML=`<div class="card"><div class="fields">
-    <label class="f">${L("Arcade","お店")}<input type="text" id="l-arcade" list="arcades" value="${esc(l.arcade)}" placeholder="${L("e.g. GiGO Akihabara","例：GiGO 秋葉原")}"></label>
-    <label class="f">${L("Machine type","台の種類")}<select id="l-machine">${MACHINES.map(m=>`<option value="${m[0]}" ${l.machine===m[0]?"selected":""}>${L(m[1],m[2])}</option>`).join("")}</select></label>
-    <label class="f full">${L("Prize you are going for","狙っている景品")}<input type="text" id="l-prize" value="${esc(l.prize)}"></label>
-    <label class="f">${L("Price per play (¥)","1回の料金（円）")}<input type="number" id="l-price" inputmode="numeric" min="0" step="10" value="${l.price}"></label>
-    <label class="f">${L("Walk-away limit (¥)","やめる上限（円）")}<input type="number" id="l-limit" inputmode="numeric" min="0" step="100" value="${l.limit}"></label>
-    <label class="f">${L("Deal: plays","まとめ買い：回数")}<input type="number" id="l-dealplays" inputmode="numeric" min="0" step="1" value="${l.dealPlays}"></label>
-    <label class="f">${L("Deal: price (¥)","まとめ買い：料金（円）")}<input type="number" id="l-dealprice" inputmode="numeric" min="0" step="100" value="${l.dealPrice}"></label>
-    <p class="sub full">${L("Set the deal on this machine, for example 3 plays for ¥500 or 6 plays for ¥500. Leave either at 0 if there is none.","この台のまとめ買いを設定。例：500円で3回、500円で6回。ない場合はどちらかを0に。")}</p>
-   </div><datalist id="arcades">${arcades.map(a=>`<option value="${esc(a)}">`).join("")}</datalist></div>
-   <div class="card stage">
+  const prices=[100,200,300],pc=l.pc||!prices.includes(l.price);
+  const deals=[[0,0],[3,500],[6,500]],di=deals.findIndex(d=>d[0]===l.dealPlays&&d[1]===l.dealPrice),dc=l.dc||di<0;
+  $("v-play").innerHTML=`<div class="card stage">
     <div style="text-align:center"><div class="count" id="l-count"></div><div class="spent" id="l-spent"></div></div>
     <button type="button" class="coin" id="l-tap">${L("TAP","タップ")}<small id="l-tapsub"></small></button>
     <div style="width:100%"><div class="meter" id="l-meter"><i></i></div><div class="sub" id="l-limtxt" style="margin-top:6px;text-align:center"></div></div>
     <div class="row" style="justify-content:center"><button type="button" class="btn sm" id="l-undo">${L("Undo last","1回戻す")}</button><button type="button" class="btn sm" id="l-deal"></button><button type="button" class="btn sm ghost" id="l-reset">${L("Reset","リセット")}</button></div>
    </div>
-   <div class="seg"><button type="button" class="btn gold" id="l-won">${L("Got it!","ゲット！")}</button><button type="button" class="btn" id="l-lost">${L("Walked away","あきらめた")}</button></div>
+   <div class="seg"><button type="button" class="btn gold xl" id="l-won">${L("Got it!","ゲット！")}</button><button type="button" class="btn xl" id="l-lost">${L("Walked away","あきらめた")}</button></div>
+   <div class="card" style="display:flex;flex-direction:column;gap:12px">
+    <div class="optrow"><div class="lab">${L("Price per play","1回の料金")}</div><div class="chips">${prices.map(v=>`<button type="button" class="chip" data-price="${v}" aria-pressed="${!pc&&l.price===v}">${yen(v)}</button>`).join("")}<button type="button" class="chip" data-price="other" aria-pressed="${pc}">${L("Other","その他")}</button></div>
+     ${pc?`<label class="f">${L("Price per play (¥)","1回の料金（円）")}<input type="number" id="l-price" inputmode="numeric" min="0" step="10" value="${l.price}"></label>`:""}</div>
+    <div class="optrow"><div class="lab">${L("Deal on this machine","この台のまとめ買い")}</div><div class="chips">${deals.map((d,i)=>`<button type="button" class="chip" data-deal="${i}" aria-pressed="${!dc&&di===i}">${d[0]?L(`${d[0]} for ${yen(d[1])}`,`${yen(d[1])}で${d[0]}回`):L("None","なし")}</button>`).join("")}<button type="button" class="chip" data-deal="other" aria-pressed="${dc}">${L("Other","その他")}</button></div>
+     ${dc?`<div class="fields"><label class="f">${L("Plays","回数")}<input type="number" id="l-dealplays" inputmode="numeric" min="0" step="1" value="${l.dealPlays}"></label><label class="f">${L("Price (¥)","料金（円）")}<input type="number" id="l-dealprice" inputmode="numeric" min="0" step="100" value="${l.dealPrice}"></label></div>`:""}</div>
+   </div>
+   <details class="fold"><summary>${L("Machine details (optional, you can add them when you save)","台の詳細（任意・保存時にも入力できます）")}</summary><div class="fields">
+    <label class="f">${L("Arcade","お店")}<input type="text" id="l-arcade" list="arcades" value="${esc(l.arcade)}" placeholder="${L("e.g. GiGO Akihabara","例：GiGO 秋葉原")}"></label>
+    <label class="f">${L("Machine type","台の種類")}<select id="l-machine">${MACHINES.map(m=>`<option value="${m[0]}" ${l.machine===m[0]?"selected":""}>${L(m[1],m[2])}</option>`).join("")}</select></label>
+    <label class="f full">${L("Prize you are going for","狙っている景品")}<input type="text" id="l-prize" value="${esc(l.prize)}"></label>
+    <label class="f full">${L("Walk-away limit (¥)","やめる上限（円）")}<input type="number" id="l-limit" inputmode="numeric" min="0" step="100" value="${l.limit}"></label>
+   </div></details><datalist id="arcades">${arcades.map(a=>`<option value="${esc(a)}">`).join("")}</datalist>
    <p class="sub">${L("One tap is one play. Your count stays here if you close the app.","1タップで1回。アプリを閉じてもカウントは残ります。")}</p>`;
   updatePlay();
 }
@@ -398,7 +425,7 @@ function updatePlay(pop){
   saveLive();
 }
 function saveLive(){try{localStorage.setItem("cc.live",JSON.stringify(S.live))}catch(e){}}
-function tap(n,cost){const l=S.live;l.plays+=n;l.spent+=cost;(l.hist=l.hist||[]).push([n,cost]);updatePlay(true)}
+function tap(n,cost){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}const l=S.live;l.plays+=n;l.spent+=cost;(l.hist=l.hist||[]).push([n,cost]);updatePlay(true)}
 
 /* ---------- prizes ---------- */
 function renderPrizes(){
@@ -408,7 +435,7 @@ function renderPrizes(){
   $("v-prizes").innerHTML=`<div class="row sp"><h2>${L("Prize log","景品ログ")}</h2><button type="button" class="btn sm gold" data-act="add">${L("Add","追加")}</button></div>
    <div class="chips">${F.map(f=>`<button type="button" class="chip" data-filter="${f[0]}" aria-pressed="${S.filter===f[0]}">${L(f[1],f[2])}</button>`).join("")}</div>
    ${list.length?`<div class="grid">${list.map(p=>{const src=photoSrc(p);return `<button type="button" class="prize" data-open="${esc(p.id)}">${src?`<img class="ph" src="${esc(src)}" alt="" loading="lazy">`:`<div class="ph">${LOGO}</div>`}
-     <div class="in"><b>${esc(title(p))}</b><span class="sub">${esc(p.date||"")} · ${num(p.plays)}${L(" plays","回")} · ${yen(p.spent)}</span>
+     <div class="in"><b>${esc(title(p))}</b><span class="sub">${esc(fd(p.date))} · ${num(p.plays)}${L(" plays","回")} · ${yen(p.spent)}</span>
      <span class="row" style="gap:4px"><span class="pill ${p.won?"win":"lost"}">${p.won?L("Got it","ゲット"):L("Missed","残念")}</span>${p.won&&p.posted?`<span class="pill ok">${L("Posted","投稿済み")}</span>`:""}</span></div></button>`}).join("")}</div>`
    :`<p class="empty">${!S.loaded?L("Loading…","読み込み中…"):S.plays.length?L("Nothing matches this filter.","この条件の記録はありません。"):L("Prizes and misses you save will show up here, with their photos.","保存した景品と失敗が、写真付きでここに並びます。")}</p>`}`;
 }
@@ -427,7 +454,7 @@ function renderCalendar(){
   $("v-calendar").innerHTML=`<div class="card"><div class="cal-head"><button type="button" class="btn sm" data-cal="-1" aria-label="${L("Previous month","前の月")}">‹</button><b>${head}</b><button type="button" class="btn sm" data-cal="1" aria-label="${L("Next month","次の月")}">›</button></div>
     <div class="cal">${cells}</div>
     <div class="legend"><span><span class="dot"></span>${L("Got it","ゲット")}</span><span><span class="dot m"></span>${L("Missed","残念")}</span><span>${L(`This month: ${ma.wins} prizes, ${yen(ma.spent)}`,`今月：景品${ma.wins}個、${yen(ma.spent)}`)}</span></div></div>
-   <div class="card"><h2>${sel?esc(sel):L("Pick a day","日付を選ぶ")}</h2>${sel?(sl.length?`<div class="list">${sl.map(itemRow).join("")}</div>`:`<p class="empty">${L("No plays this day.","この日の記録はありません。")}</p>`):`<p class="empty">${L("Tap a day to see what you got.","日付をタップすると、その日の景品が見られます。")}</p>`}</div>`;
+   <div class="card"><h2>${sel?esc(fd(sel)):L("Pick a day","日付を選ぶ")}</h2>${sel?(sl.length?`<div class="list">${sl.map(itemRow).join("")}</div>`:`<p class="empty">${L("No plays this day.","この日の記録はありません。")}</p>`):`<p class="empty">${L("Tap a day to see what you got.","日付をタップすると、その日の景品が見られます。")}</p>`}</div>`;
 }
 
 /* ---------- tips ---------- */
@@ -449,24 +476,29 @@ sheet.addEventListener("click",e=>{if(e.target===sheet)closeSheet()});
 
 let formCtx=null;
 function openForm(p,fromLive){
-  const isNew=!p.id;formCtx={p,fromLive,isNew};
+  const isNew=!p.id;formCtx={p,fromLive,isNew};const src=photoSrc(p),more=!!(p.value||p.notes||(p.tags||[]).length);
   openSheet(`<h2>${isNew?L("Save this play","プレイを保存"):L("Edit play","記録を編集")}</h2>
    <div class="seg" role="group" aria-label="${L("Result","結果")}"><button type="button" class="chip" id="f-won" aria-pressed="${!!p.won}">${L("Got it!","ゲット！")}</button><button type="button" class="chip" id="f-lost" aria-pressed="${!p.won}">${L("Missed","残念")}</button></div>
+   <label class="f">${L("Prize","景品")}<input type="text" id="f-prize" value="${esc(p.prize||"")}"></label>
+   <div class="photo-pick"><img id="f-prev" alt="" ${src?`src="${esc(src)}"`:"hidden"}><label class="btn grow">${src?L("Change photo","写真を変更"):L("Add a photo","写真を追加")}<input type="file" id="f-photo" accept="image/*" class="vh"></label></div>
    <div class="fields">
-    <label class="f full">${L("Prize","景品")}<input type="text" id="f-prize" value="${esc(p.prize||"")}"></label>
-    <label class="f">${L("Date","日付")}<input type="date" id="f-date" value="${esc(p.date||today())}"></label>
-    <label class="f">${L("Arcade","お店")}<input type="text" id="f-arcade" list="arcades" value="${esc(p.arcade||"")}"></label>
-    <label class="f">${L("Machine type","台の種類")}<select id="f-machine">${MACHINES.map(m=>`<option value="${m[0]}" ${p.machine===m[0]?"selected":""}>${L(m[1],m[2])}</option>`).join("")}</select></label>
-    <label class="f">${L("Prize type","景品の種類")}<select id="f-cat">${CATS.map(m=>`<option value="${m[0]}" ${p.cat===m[0]?"selected":""}>${L(m[1],m[2])}</option>`).join("")}</select></label>
     <label class="f">${L("Plays","回数")}<input type="number" id="f-plays" inputmode="numeric" min="0" value="${num(p.plays)}"></label>
     <label class="f">${L("Spent (¥)","使った金額（円）")}<input type="number" id="f-spent" inputmode="numeric" min="0" step="100" value="${num(p.spent)}"></label>
-    <label class="f full">${L("What it is worth (¥, optional)","景品の価値（円・任意）")}<input type="number" id="f-value" inputmode="numeric" min="0" step="100" value="${p.value?num(p.value):""}"></label>
+    <label class="f">${L("Arcade","お店")}<input type="text" id="f-arcade" list="arcades" value="${esc(p.arcade||"")}"></label>
+    <label class="f">${L("Machine type","台の種類")}<select id="f-machine">${MACHINES.map(m=>`<option value="${m[0]}" ${p.machine===m[0]?"selected":""}>${L(m[1],m[2])}</option>`).join("")}</select></label>
    </div>
-   <div><div class="lab" style="margin-bottom:6px">${L("Techniques used","使ったテクニック")}</div><div class="chips" id="f-tags">${TAGS.map(t=>`<button type="button" class="chip" data-tag="${t[0]}" aria-pressed="${(p.tags||[]).includes(t[0])}">${L(t[1],t[2])}</button>`).join("")}</div></div>
-   <label class="f">${p.photoPath?L("Replace photo","写真を変更"):L("Photo","写真")}<input type="file" id="f-photo" accept="image/*"></label>
-   <label class="f">${L("Notes","メモ")}<textarea id="f-notes">${esc(p.notes||"")}</textarea></label>
+   <details class="fold" ${more?"open":""}><summary>${L("More details","くわしく")}</summary><div>
+    <div class="fields">
+     <label class="f">${L("Date","日付")}<input type="date" id="f-date" value="${esc(p.date||today())}"></label>
+     <label class="f">${L("Prize type","景品の種類")}<select id="f-cat">${CATS.map(m=>`<option value="${m[0]}" ${p.cat===m[0]?"selected":""}>${L(m[1],m[2])}</option>`).join("")}</select></label>
+     <label class="f full">${L("What it is worth (¥)","景品の価値（円）")}<input type="number" id="f-value" inputmode="numeric" min="0" step="100" value="${p.value?num(p.value):""}"></label>
+    </div>
+    <div><div class="lab" style="margin-bottom:6px">${L("Techniques used","使ったテクニック")}</div><div class="chips" id="f-tags">${TAGS.map(t=>`<button type="button" class="chip" data-tag="${t[0]}" aria-pressed="${(p.tags||[]).includes(t[0])}">${L(t[1],t[2])}</button>`).join("")}</div></div>
+    <label class="f">${L("Notes","メモ")}<textarea id="f-notes">${esc(p.notes||"")}</textarea></label>
+   </div></details>
    <div class="row"><button type="button" class="btn grow" data-close>${L("Cancel","キャンセル")}</button><button type="button" class="btn gold grow" id="f-save">${L("Save","保存")}</button></div>`);
 }
+document.addEventListener("change",e=>{if(e.target.id==="f-photo"&&e.target.files[0]){const im=$("f-prev");im.src=URL.createObjectURL(e.target.files[0]);im.hidden=false}});
 async function shrink(file){
   const url=URL.createObjectURL(file);
   try{const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
@@ -488,7 +520,7 @@ async function saveForm(){
       const up=await sb.storage.from("photos").upload(path,await shrink(f),{contentType:"image/jpeg"});if(up.error)throw up.error;
       rec.photoPath=path;if(old)sb.storage.from("photos").remove([old]).catch(()=>{})}
     await putPlay(rec);
-    if(fromLive){const o=S.live;S.live=Object.assign(newLive(),{arcade:rec.arcade,price:o.price,dealPlays:o.dealPlays,dealPrice:o.dealPrice});renderPlay()}
+    if(fromLive){const o=S.live;S.live=Object.assign(newLive(),{arcade:rec.arcade,price:o.price,pc:o.pc,dc:o.dc,dealPlays:o.dealPlays,dealPrice:o.dealPrice});renderPlay()}
     closeSheet();toast(rec.won?L("Saved. Nice catch!","保存しました。ナイスゲット！"):L("Saved.","保存しました。"));
     if(isNew&&fromLive){S.cal.sel=rec.date;showTab(rec.won?"prizes":"home")}
   }catch(e){btn.disabled=false;btn.textContent=L("Save","保存");toast(L("Could not save: ","保存できませんでした：")+(e&&e.message||e))}
@@ -496,7 +528,7 @@ async function saveForm(){
 
 function openDetail(id){
   const p=S.plays.find(x=>x.id===id);if(!p)return;const src=photoSrc(p);
-  const rows=[[L("Result","結果"),p.won?L("Got it","ゲット"):L("Missed","残念")],[L("Date","日付"),p.date],[L("Arcade","お店"),p.arcade],[L("Machine","台"),nameOf(MACHINES,p.machine)],[L("Prize type","種類"),nameOf(CATS,p.cat)],
+  const rows=[[L("Result","結果"),p.won?L("Got it","ゲット"):L("Missed","残念")],[L("Date","日付"),fd(p.date)],[L("Arcade","お店"),p.arcade],[L("Machine","台"),nameOf(MACHINES,p.machine)],[L("Prize type","種類"),nameOf(CATS,p.cat)],
    [L("Plays","回数"),num(p.plays)],[L("Spent","金額"),yen(p.spent)],[L("Worth","価値"),p.value?yen(p.value):""],[L("Techniques","テクニック"),(p.tags||[]).map(t=>nameOf(TAGS,t)).filter(Boolean).join(", ")],[L("Logged by","記録者"),who(p.by)],[L("Notes","メモ"),p.notes]].filter(r=>r[1]!==""&&r[1]!=null);
   openSheet(`${src?`<img class="photo" src="${esc(src)}" alt="${esc(title(p))}">`:""}<h2>${esc(title(p))}</h2>
    <dl class="kv">${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
@@ -548,6 +580,8 @@ document.addEventListener("click",async e=>{
   if(d.filter){S.filter=d.filter;renderPrizes();return}
   if(d.cal){const n=new Date(S.cal.y,S.cal.m+Number(d.cal),1);S.cal.y=n.getFullYear();S.cal.m=n.getMonth();renderCalendar();return}
   if(d.day){S.cal.sel=d.day;renderCalendar();return}
+  if(d.price){const l=S.live;if(d.price==="other")l.pc=true;else{l.pc=false;l.price=Number(d.price)}renderPlay();return}
+  if(d.deal){const l=S.live;if(d.deal==="other")l.dc=true;else{const v=[[0,0],[3,500],[6,500]][Number(d.deal)];l.dc=false;l.dealPlays=v[0];l.dealPrice=v[1]}renderPlay();return}
   if(d.tag){t.setAttribute("aria-pressed",t.getAttribute("aria-pressed")!=="true");return}
   if(d.posted){const p=S.plays.find(x=>x.id===d.posted);if(p&&await patchPlay(p.id,{posted:!p.posted})){closeSheet();toast(L("Updated.","更新しました。"))}return}
   if(d.del){if(d.armed){const p=S.plays.find(x=>x.id===d.del);try{const r=await sb.from("plays").delete().eq("id",d.del);if(r.error)throw r.error;S.plays=S.plays.filter(x=>x.id!==d.del);renderData();
