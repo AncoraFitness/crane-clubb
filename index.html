@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B2A20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Crane Clubb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<title>Crane Clubb</title>
+<meta name="description" content="Crane Clubb: our shared crane game tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Arcade night: one committed dark world. A phone-width column: header, scrolling view, bottom tabs. The gold coin button is the one loud thing. */
+:root{
+  --felt:#0B2A20; --felt-2:#123A2C; --felt-3:#1A4A38; --line:#1F5240;
+  --cream:#F4EDD8; --muted:#9DB8A9;
+  --gold:#E8B84A; --gold-ink:#2A1E00; --jade:#3FBF8A;
+  --miss:#F08A6E;
+  --display:"Dela Gothic One","Zen Kaku Gothic New","Hiragino Sans",sans-serif;
+  --body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--felt);color:var(--cream);font-family:var(--body);font-size:15px;line-height:1.5;display:flex;justify-content:center}
+#app{width:100%;max-width:520px;height:100%;height:100dvh;padding-top:env(safe-area-inset-top);display:flex;flex-direction:column;min-width:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h2,h3,p{margin:0}
+h2{font-family:var(--display);font-weight:400;font-size:17px;color:var(--gold);text-wrap:balance}
+
+/* header */
+.hd{display:flex;align-items:center;gap:10px;padding:12px 16px 10px;border-bottom:1px solid var(--line);flex:none}
+.hd .logo{width:40px;height:40px;flex:none}
+.wm{font-family:var(--display);color:var(--gold);font-size:17px;line-height:1.05;flex:1;min-width:0}
+.wm small{display:block;font-family:var(--body);color:var(--muted);font-size:11px;margin-top:2px}
+.lang{display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;flex:none}
+.lang button{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:12px;padding:7px 11px}
+.lang button[aria-pressed="true"]{background:var(--gold);color:var(--gold-ink)}
+
+#banner{background:var(--felt-3);border-bottom:1px solid var(--line);padding:8px 16px;font-size:13px;color:var(--cream);flex:none}
+main{flex:1;overflow-y:auto;min-height:0}
+.view{padding:16px;display:flex;flex-direction:column;gap:14px}
+.view[hidden]{display:none}
+
+/* nav */
+nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--felt-2);flex:none;padding-bottom:env(safe-area-inset-bottom)}
+#app.out nav,#app.out main,#app.out #banner{display:none}
+#auth{flex:1;overflow-y:auto;padding:28px 20px;display:flex;flex-direction:column;gap:14px;align-items:stretch}
+#auth[hidden]{display:none}
+#auth .hero{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;margin-bottom:6px}
+#auth .hero svg{width:112px;height:112px}
+#auth .hero b{font-family:var(--display);font-weight:400;color:var(--gold);font-size:26px}
+.link{background:none;border:0;color:var(--gold);text-decoration:underline;padding:6px;font-size:14px}
+.msg{font-size:14px;color:var(--cream);background:var(--felt-3);border:1px solid var(--line);border-radius:10px;padding:10px}
+.msg:empty{display:none}
+.acct{border:1px solid var(--line);background:var(--felt-2);color:var(--cream);border-radius:99px;width:34px;height:34px;font-weight:700;flex:none}
+input[type=email],input[type=password]{background:var(--felt);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--cream);font-size:16px;width:100%;min-width:0}
+nav button{border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:700;padding:8px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current="page"]{color:var(--gold)}
+
+/* pieces */
+.card{background:var(--felt-2);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.big{font-family:var(--display);font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
+.big small{font-family:var(--body);font-size:13px;color:var(--muted)}
+.sub{color:var(--muted);font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{justify-content:space-between}
+.meter{height:10px;border-radius:99px;background:var(--felt);border:1px solid var(--line);overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;background:var(--gold);border-radius:99px;min-width:0}
+.meter.over i{background:var(--miss)}
+.warn{color:var(--miss);font-weight:700;font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tiles .card{padding:11px 12px}
+.tiles b{display:block;font-family:var(--display);font-weight:400;font-size:21px;font-variant-numeric:tabular-nums;margin-top:2px}
+.btn{border:1px solid var(--line);background:var(--felt-3);color:var(--cream);border-radius:10px;padding:10px 14px;font-weight:700;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.btn.ghost{background:transparent}
+.btn.danger{border-color:var(--miss);color:var(--miss);background:transparent}
+.btn.sm{padding:6px 10px;min-height:34px;font-size:13px}
+.btn[hidden]{display:none}
+.btn:disabled{opacity:.5;cursor:default}
+.grow{flex:1}
+.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.win{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.pill.lost{border-color:var(--miss);color:var(--miss)}
+.pill.ok{border-color:var(--jade);color:var(--jade)}
+
+/* bars */
+.bars{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.bar-row .top{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.bar-row .top span:last-child{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.track{height:8px;border-radius:4px;background:var(--felt);margin-top:4px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--gold);border-radius:0 4px 4px 0}
+.cols{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;height:150px;margin-top:12px}
+.col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:0}
+.col i{display:block;width:70%;max-width:34px;background:var(--gold);border-radius:4px 4px 0 0;min-height:2px}
+.col b{color:var(--cream);font-weight:500;font-size:11px}
+
+/* lists */
+.list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.item{display:flex;gap:10px;align-items:center;background:var(--felt);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;text-align:left;min-width:0}
+button.item:hover{border-color:var(--gold)}
+.item .thumb{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none;background:var(--felt-3)}
+.item .txt{flex:1;min-width:0}
+.item .txt b{display:block;font-weight:700;overflow-wrap:anywhere}
+.item .txt span{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.empty{color:var(--muted);font-size:14px;padding:6px 0}
+
+/* play */
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fields .full{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:700;min-width:0}
+input[type=text],input[type=number],input[type=date],select,textarea{background:var(--felt);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--cream);font-size:16px;font-weight:400;width:100%;min-width:0}
+textarea{min-height:70px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--felt);color:var(--cream);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700}
+.chip[aria-pressed="true"],.chip.on{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 14px}
+.coin{width:190px;height:190px;border-radius:50%;border:0;background:radial-gradient(circle at 34% 28%,#F6D888 0 12%,var(--gold) 46%,#C9952B 100%);color:var(--gold-ink);font-family:var(--display);font-size:38px;line-height:1.05;display:grid;place-content:center;text-align:center;
+  box-shadow:0 0 0 6px var(--felt-2),0 0 0 9px var(--gold),0 0 44px rgba(232,184,74,.5);transition:transform .08s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+.coin small{display:block;font-family:var(--body);font-weight:700;font-size:13px;margin-top:6px}
+.coin:active{transform:scale(.94)}
+.count{font-family:var(--display);font-size:44px;line-height:1.25;color:var(--gold);font-variant-numeric:tabular-nums}
+.count.pop{animation:pop .18s}
+@keyframes pop{50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.count.pop{animation:none}.coin{transition:none}}
+.spent{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* prizes */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.prize{background:var(--felt-2);border:1px solid var(--line);border-radius:14px;overflow:hidden;padding:0;text-align:left;display:flex;flex-direction:column;min-width:0}
+.prize:hover{border-color:var(--gold)}
+.prize .ph{aspect-ratio:1;width:100%;object-fit:cover;background:var(--felt-3);display:block}
+.prize div.ph{display:grid;place-items:center}
+.prize div.ph svg{width:46%;opacity:.55}
+.prize .in{padding:9px 10px 11px;display:flex;flex-direction:column;gap:4px}
+.prize b{overflow-wrap:anywhere;line-height:1.3}
+.prize .sub{font-size:12px;font-variant-numeric:tabular-nums}
+
+/* calendar */
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cal-head b{font-family:var(--display);font-weight:400;font-size:18px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.cal .dow{font-size:11px;color:var(--muted);text-align:center;font-weight:700;padding-bottom:2px}
+.day{border:1px solid transparent;background:transparent;border-radius:8px;padding:5px 0 4px;min-height:54px;display:flex;flex-direction:column;align-items:center;gap:2px;font-variant-numeric:tabular-nums;font-size:13px;color:var(--cream)}
+.day.has{background:var(--felt);border-color:var(--line)}
+.day.today .num{color:var(--gold);font-weight:700}
+.day[aria-pressed="true"]{border-color:var(--gold)}
+.day .dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;min-height:8px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.dot.m{background:transparent;border:1.5px solid var(--muted)}
+.day .yen{font-size:9.5px;color:var(--muted)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:10px;align-items:center;flex-wrap:wrap}
+.legend span{display:inline-flex;gap:5px;align-items:center}
+
+/* tips */
+details{background:var(--felt-2);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+summary{font-family:var(--display);color:var(--gold);padding:13px 0;cursor:pointer;font-size:15px}
+details ul{margin:0 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:8px}
+.phrase{border-top:1px solid var(--line);padding:10px 0}
+.phrase b{display:block;font-size:16px}
+.phrase i{color:var(--muted);font-size:13px;display:block}
+
+/* sheet */
+dialog{border:1px solid var(--line);background:var(--felt-2);color:var(--cream);border-radius:18px;padding:0;width:min(480px,calc(100% - 24px));max-height:calc(100% - 32px)}
+dialog::backdrop{background:rgba(3,14,10,.7)}
+.sheet{padding:16px;display:flex;flex-direction:column;gap:12px}
+.sheet .photo{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:var(--felt)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--cream);color:var(--felt);padding:9px 16px;border-radius:99px;font-weight:700;font-size:13px;max-width:90%;z-index:50}
+#toast[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hd" id="hd"></header>
+  <section id="auth" hidden></section>
+  <div id="banner" hidden></div>
+  <main id="main">
+    <section class="view" id="v-home"></section>
+    <section class="view" id="v-play" hidden></section>
+    <section class="view" id="v-prizes" hidden></section>
+    <section class="view" id="v-calendar" hidden></section>
+    <section class="view" id="v-tips" hidden></section>
+  </main>
+  <nav id="nav" aria-label="Sections"></nav>
+</div>
+<dialog id="sheet"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+"use strict";
+/* ---------- state ---------- */
+const now=new Date();
+const S={lang:"en",tab:"home",plays:[],budget:10000,loaded:false,loadFailed:false,live:null,names:{},me:null,filter:"all",
+  cal:{y:now.getFullYear(),m:now.getMonth(),sel:null}};
+let sb=null,session=null,igFile=null;
+const CFG=window.CC_CONFIG||{};
+const myName=()=>{const u=session&&session.user;return u?((u.user_metadata&&u.user_metadata.name)||(u.email||"").split("@")[0]):""};
+const $=id=>document.getElementById(id);
+const L=(en,ja)=>S.lang==="ja"?ja:en;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const yen=n=>"¥"+Math.round(Number(n)||0).toLocaleString("en-US");
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>ymd(new Date());
+const num=v=>{const n=Number(v);return isFinite(n)&&n>0?n:0};
+const newLive=()=>({arcade:"",machine:"two",prize:"",price:100,limit:1500,dealPlays:6,dealPrice:500,plays:0,spent:0});
+
+const MACHINES=[["two","2-claw UFO catcher","2本アーム"],["three","3-claw","3本アーム（確率機）"],["bridge","Bridge","橋渡し"],["tako","Takoyaki","たこ焼き"],["hook","Ring & hook","ひっかけ"],["mini","Mini / candy","ミニ・お菓子"],["other","Other","その他"]];
+const CATS=[["plush","Plush","ぬいぐるみ"],["figure","Figure","フィギュア"],["snack","Snack","お菓子"],["mascot","Mascot / keychain","マスコット"],["goods","Goods","雑貨"],["other","Other","その他"]];
+const TAGS=[["slide","Rotate & slide","ずらし"],["center","Center grab","重心つかみ"],["push","Arm push","押し"],["hook","Tag hook","タグ掛け"],["tate","Tate-hame","縦ハメ"],["yoko","Yoko-hame","横ハメ"],["assist","Staff assist","アシスト"]];
+const nameOf=(list,k)=>{const r=list.find(x=>x[0]===k);return r?L(r[1],r[2]):""};
+const TABS=[["home","Home","ホーム",'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'],
+ ["play","Play","プレイ",'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.5 10h5M9.5 13h5"/>'],
+ ["prizes","Prizes","景品",'<rect x="4" y="10" width="16" height="10" rx="1"/><path d="M3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/>'],
+ ["calendar","Calendar","カレンダー",'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'],
+ ["tips","Tips","コツ",'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>']];
+
+const LOGO=`<svg class="logo" viewBox="0 0 120 120" role="img" aria-label="Crane Clubb"><circle cx="60" cy="60" r="56" fill="#0B2A20" stroke="#E8B84A" stroke-width="4"/><path d="M60 6v24" stroke="#E8B84A" stroke-width="4"/><rect x="50" y="28" width="20" height="10" rx="3" fill="#E8B84A"/><path d="M53 38C30 44 26 66 42 82M67 38c23 6 27 28 11 44" fill="none" stroke="#E8B84A" stroke-width="5" stroke-linecap="round"/><path d="M60 78 44 54l14 12z" fill="#3FBF8A"/><path d="M60 78 76 54 62 66z" fill="#8FE0BC"/><path d="M48 82h24L60 66z" fill="#F4EDD8"/><path d="M48 82 36 70l6-1z" fill="#8FE0BC"/><path d="M72 82l13-13-9 3z" fill="#3FBF8A"/></svg>`;
+
+/* ---------- tips content ---------- */
+const TIPS=[
+ {t:["Before you pay","お金を入れる前に"],items:[
+  ["Watch someone else play first. See how wide the claw opens, how hard it closes, and whether it lets go on the way up.","まず他の人のプレイを見る。アームの開き幅、つかむ強さ、持ち上げた後に離すかどうかをチェック。"],
+  ["Look from the side glass. Depth is the hardest thing to judge from the front.","横のガラスから見る。奥行きは正面からだと一番わかりにくい。"],
+  ["Read the price panel. Many machines give 6 plays for ¥500. Only take it if you would play 5 anyway.","料金表示を確認。500円で6回の台が多い。どうせ5回やるつもりの時だけ使う。"],
+  ["Choose prizes already close to the chute or hanging over an edge.","落とし口に近い景品、はみ出している景品を選ぶ。"]]},
+ {t:["Know the machine","台の種類を知る"],items:[
+  ["2-claw UFO catcher: a skill machine. The claw is weak on purpose, so you move the prize a little each play instead of lifting it out.","2本アーム：実力台。アームはわざと弱いので、持ち上げるより少しずつ動かす。"],
+  ["3-claw: often payout-controlled (確率機, kakuritsu-ki). The grip stays loose until the machine has taken a set amount. If it lifts well and lets go at the top every time, that is the sign. Set a hard limit.","3本アーム：確率機が多い。一定金額が入るまでアームが弱い。毎回上で離すならそのサイン。上限を決めて遊ぶ。"],
+  ["Bridge (橋渡し, hashi-watashi): a box rests on two bars. You turn it until it drops between them.","橋渡し：2本の棒に箱が乗っている。回して棒の間に落とす。"],
+  ["Takoyaki (たこ焼き): a ball has to land in the winning hole. Mostly luck. Fun, but bad for the budget.","たこ焼き：玉が当たり穴に入れば勝ち。ほぼ運。楽しいけど予算には厳しい。"],
+  ["Ring and hook (ひっかけ): thread one claw tip through a ring or tag. Precision beats strength.","ひっかけ：アームの先を輪やタグに通す。力より正確さ。"]]},
+ {t:["Bridge technique","橋渡しのコツ"],items:[
+  ["Do not aim for the middle. Grab one end so the box rotates.","真ん中は狙わない。端をつかんで箱を回す。"],
+  ["Alternate ends: front, then back, walking the box into a diagonal.","手前、奥と交互に狙って、箱を斜めにしていく。"],
+  ["Tate-hame (縦ハメ): point the box front to back and drop its narrow end through the gap. Yoko-hame (横ハメ): slide it sideways until one long edge falls in.","縦ハメ：箱を縦向きにして細い側から落とす。横ハメ：横にずらして長い辺から落とす。"],
+  ["Use the arm to press down on a raised corner. Pushing is often stronger than lifting.","浮いた角をアームで押す。持ち上げるより押す方が強いことが多い。"]]},
+ {t:["Plush and soft prizes","ぬいぐるみのコツ"],items:[
+  ["Find the heavy side. Heads are usually heavier, so a grab slightly toward the head lifts more evenly.","重い側を探す。頭が重いことが多いので、少し頭寄りをつかむと安定する。"],
+  ["Roll it instead of lifting it. Grab off-center on purpose so it tumbles toward the chute.","持ち上げるより転がす。わざと中心を外して落とし口の方へ転がす。"],
+  ["Tags and loops are handles. Hook one claw tip through them.","タグやひもは取っ手。アームの先を引っかける。"]]},
+ {t:["Money rules","お金のルール"],items:[
+  ["Set a walk-away limit before the first coin. The Play tab warns you when you reach it.","最初の100円の前に上限を決める。プレイ画面が上限で知らせます。"],
+  ["Arcade prizes in Japan are capped at about ¥1,000 in value. Past ¥2,000 on one prize you are paying for the fun, not the item.","日本の景品は原価およそ1,000円まで。1つに2,000円を超えたら、物ではなく楽しさにお金を払っている。"],
+  ["If nothing moved in three plays, change your approach or change machine.","3回やって動かなければ、狙い方か台を変える。"],
+  ["Check the dashboard for which machine type costs you least per prize, and play more of that.","ダッシュボードで1個あたりが安い台の種類を確認して、そこで多く遊ぶ。"]]},
+ {t:["Filming for Instagram","インスタ用の撮り方"],items:[
+  ["Film from the side glass or over the shoulder so the claw and the chute are both in frame.","横のガラスか肩越しに撮る。アームと落とし口の両方を入れる。"],
+  ["Record the whole attempt and cut later. The drop and your reaction are the clip.","最初から最後まで撮って後で切る。落ちる瞬間とリアクションが主役。"],
+  ["Look for 撮影禁止 (no filming) signs, and keep other customers out of the shot.","「撮影禁止」の表示を確認。他のお客さんは映さない。"]]}
+];
+const PHRASES=[
+ ["すみません、これ、少し動かしてもらえますか？","Sumimasen, kore, sukoshi ugokashite moraemasu ka?","Excuse me, could you move this a little?"],
+ ["初期位置に戻してもらえますか？","Shoki ichi ni modoshite moraemasu ka?","Could you put it back to the starting position?"],
+ ["取り方のコツを教えてください。","Torikata no kotsu o oshiete kudasai.","Could you tell me the trick to getting it?"],
+ ["袋をもらえますか？","Fukuro o moraemasu ka?","Could I have a bag?"]
+];
+
+/* ---------- helpers ---------- */
+let toastT;
+function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
+function who(id){if(!id)return "";if(id===S.me)return L("Me","わたし");return S.names[id]||L("Partner","パートナー")}
+function photoSrc(p){return p.photoPath&&sb?sb.storage.from("photos").getPublicUrl(p.photoPath).data.publicUrl:""}
+function title(p){return p.prize||L("Unnamed prize","名前なし")}
+function sorted(){return [...S.plays].sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0))}
+function agg(list){const a={n:list.length,wins:0,spent:0,plays:0,value:0};for(const p of list){a.spent+=num(p.spent);a.plays+=num(p.plays);if(p.won){a.wins++;a.value+=num(p.value)}}return a}
+function groupBy(list,key){const m=new Map();for(const p of list){const k=typeof key==="function"?key(p):p[key];if(!k)continue;if(!m.has(k))m.set(k,[]);m.get(k).push(p)}return m}
+function rateLine(a){return L(`${a.wins} of ${a.n} won`,`${a.n}回中${a.wins}回`)+(a.wins?" · "+yen(a.spent/a.wins)+L(" per prize","/個"):"")}
+
+/* ---------- header / nav ---------- */
+function renderChrome(){
+  document.documentElement.lang=S.lang;
+  $("hd").innerHTML=`${LOGO}<div class="wm">${L("CRANE CLUBB","クレーンクラブ")}<small>@crane_clubb</small></div>
+   <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="${S.lang==="en"}">EN</button><button type="button" data-lang="ja" aria-pressed="${S.lang==="ja"}">日本語</button></div>
+   ${session?`<button type="button" class="acct" data-act="account" aria-label="${L("Account","アカウント")}">${esc((myName()||"?").slice(0,1).toUpperCase())}</button>`:""}`;
+  $("nav").innerHTML=TABS.map(t=>`<button type="button" data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${t[3]}</svg>${L(t[1],t[2])}</button>`).join("");
+  const b=$("banner");
+  if(S.loadFailed){b.hidden=false;b.textContent=L("Saved plays could not be loaded. Check your connection and reopen the app.","保存データを読み込めませんでした。通信を確認して開き直してください。")}
+  else b.hidden=true;
+}
+function showTab(t,fromHash){
+  if(!TABS.some(x=>x[0]===t))t="home";
+  S.tab=t;
+  for(const x of TABS)$("v-"+x[0]).hidden=x[0]!==t;
+  document.querySelectorAll("#nav button").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  if(!fromHash){try{if(location.hash!=="#"+t)location.hash=t}catch(e){}}
+  $("main").scrollTop=0;
+}
+
+/* ---------- home / dashboard ---------- */
+function barRows(rows){ // rows: [label, pct 0-100, text]
+  return `<div class="bars">${rows.map(r=>`<div class="bar-row" title="${esc(r[0])}: ${esc(r[2])}"><div class="top"><span>${esc(r[0])}</span><span>${esc(r[2])}</span></div><div class="track"><i style="width:${Math.max(0,Math.min(100,r[1]))}%"></i></div></div>`).join("")}</div>`;
+}
+function itemRow(p){
+  const src=photoSrc(p);
+  return `<button type="button" class="item" data-open="${esc(p.id)}">${src?`<img class="thumb" src="${esc(src)}" alt="">`:""}
+   <span class="txt"><b>${esc(title(p))}</b><span>${esc(p.date||"")} · ${esc(p.arcade||nameOf(MACHINES,p.machine))} · ${num(p.plays)}${L(" plays","回")} · ${yen(p.spent)}</span></span>
+   <span class="pill ${p.won?"win":"lost"}">${p.won?L("Got it","ゲット"):L("Missed","残念")}</span></button>`;
+}
+function renderHome(){
+  const v=$("v-home"),all=S.plays,mk=today().slice(0,7);
+  const month=agg(all.filter(p=>(p.date||"").startsWith(mk))),tot=agg(all);
+  const left=S.budget-month.spent,over=left<0,pct=S.budget>0?Math.min(100,month.spent/S.budget*100):0;
+  let h=`<div class="card"><div class="row sp"><div class="lab">${L("This month's budget","今月の予算")}</div><button type="button" class="btn sm ghost" data-act="budget">${L("Edit","変更")}</button></div>
+   <div class="big">${yen(Math.abs(left))} <small>${over?L("over your "+yen(S.budget)+" budget",yen(S.budget)+" の予算オーバー"):L("left of "+yen(S.budget),"残り / "+yen(S.budget))}</small></div>
+   <div class="meter ${over?"over":""}"><i style="width:${pct}%"></i></div>
+   <div class="sub" style="margin-top:8px">${over?`<span class="warn">! ${L("Over budget.","予算オーバー。")}</span> `:""}${L(`${yen(month.spent)} spent on ${month.plays} ${month.plays===1?"play":"plays"}, ${month.wins} ${month.wins===1?"prize":"prizes"}`,`${month.plays}回プレイで${yen(month.spent)}、景品${month.wins}個`)}</div></div>`;
+  if(!S.loaded){h+=`<div class="card empty">${L("Loading your plays…","読み込み中…")}</div>`;v.innerHTML=h;return}
+  if(!all.length){
+    h+=`<div class="card"><h2>${L("No plays logged yet","まだ記録がありません")}</h2><p class="sub" style="margin-top:6px">${L("At the machine, open Play and tap the gold coin once per try. When you finish, save what happened and add a photo. Your stats and calendar fill in from there.","台の前で「プレイ」を開いて、1回ごとに金のコインをタップ。終わったら結果と写真を保存。統計とカレンダーが自動で増えていきます。")}</p>
+     <div class="row" style="margin-top:12px"><button type="button" class="btn gold grow" data-tab="play">${L("Start a play","プレイを始める")}</button><button type="button" class="btn grow" data-act="add">${L("Log a past play","過去の記録を追加")}</button></div></div>`;
+    v.innerHTML=h;return;
+  }
+  h+=`<div class="tiles">
+   <div class="card"><div class="lab">${L("Prizes won","ゲット数")}</div><b>${tot.wins}</b></div>
+   <div class="card"><div class="lab">${L("Win rate","成功率")}</div><b>${tot.n?Math.round(tot.wins/tot.n*100):0}%</b></div>
+   <div class="card"><div class="lab">${L("Cost per prize","1個あたり")}</div><b>${tot.wins?yen(tot.spent/tot.wins):"–"}</b></div>
+   <div class="card"><div class="lab">${L("Plays per prize","1個あたり回数")}</div><b>${tot.wins?(tot.plays/tot.wins).toFixed(1):"–"}</b></div></div>
+   <p class="sub">${L(`All time: ${yen(tot.spent)} over ${tot.n} ${tot.n===1?"machine":"machines"}. Cost per prize counts the misses too.`,`通算：${tot.n}台で${yen(tot.spent)}。1個あたりには失敗した分も含みます。`)}${tot.value?" "+L(`Your prizes are worth about ${yen(tot.value)}.`,`景品の価値は約${yen(tot.value)}。`):""}</p>`;
+
+  // to post
+  const queue=sorted().filter(p=>p.won&&!p.posted);
+  if(queue.length)h+=`<div class="card"><h2>${L("Not on Instagram yet","まだインスタに未投稿")}</h2><div class="list">${queue.slice(0,4).map(p=>`<div class="item"><span class="txt"><b>${esc(title(p))}</b><span>${esc(p.date||"")}</span></span><button type="button" class="btn sm gold" data-ig="${esc(p.id)}">${L("Caption","投稿文")}</button></div>`).join("")}</div>${queue.length>4?`<p class="sub" style="margin-top:8px">${L(`and ${queue.length-4} more in Prizes`,`ほか${queue.length-4}件は「景品」に`)}</p>`:""}</div>`;
+
+  // scoreboard
+  const byWho=[...groupBy(all,"by")].map(([id,l])=>[id,agg(l)]);
+  if(byWho.length>1){const mx=Math.max(1,...byWho.map(x=>x[1].wins));
+    h+=`<div class="card"><h2>${L("Scoreboard","スコアボード")}</h2><p class="sub">${L("Prizes won, by who logged the play","記録した人ごとのゲット数")}</p>${barRows(byWho.sort((a,b)=>b[1].wins-a[1].wins).map(([id,a])=>[who(id),a.wins/mx*100,`${a.wins}${L(a.wins===1?" prize":" prizes","個")} · ${yen(a.spent)}`]))}</div>`;}
+
+  // months
+  const months=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);const k=d.getFullYear()+"-"+pad(d.getMonth()+1);months.push([k,d.getMonth()+1,agg(all.filter(p=>(p.date||"").startsWith(k))).spent])}
+  const mmax=Math.max(1,...months.map(m=>m[2]));
+  h+=`<div class="card"><h2>${L("Spending, last 6 months","直近6か月の出費")}</h2><div class="cols">${months.map(m=>`<div class="col" title="${m[0]}: ${yen(m[2])}"><b>${m[2]?yen(m[2]):""}</b><i style="height:${m[2]/mmax*100}%"></i><span>${S.lang==="ja"?m[1]+"月":new Date(2000,m[1]-1,1).toLocaleString("en-US",{month:"short"})}</span></div>`).join("")}</div></div>`;
+
+  // machines
+  const mach=[...groupBy(all,"machine")].map(([k,l])=>[nameOf(MACHINES,k)||k,agg(l)]).sort((a,b)=>b[1].n-a[1].n);
+  h+=`<div class="card"><h2>${L("Win rate by machine type","台の種類ごとの成功率")}</h2>${barRows(mach.map(([n,a])=>[n,a.wins/a.n*100,rateLine(a)]))}</div>`;
+  const arc=[...groupBy(all,p=>(p.arcade||"").trim())].map(([k,l])=>[k,agg(l)]).sort((a,b)=>b[1].n-a[1].n).slice(0,5);
+  if(arc.length)h+=`<div class="card"><h2>${L("Win rate by arcade","お店ごとの成功率")}</h2>${barRows(arc.map(([n,a])=>[n,a.wins/a.n*100,rateLine(a)]))}</div>`;
+  const tg=TAGS.map(t=>[L(t[1],t[2]),agg(all.filter(p=>(p.tags||[]).includes(t[0])))]).filter(x=>x[1].n);
+  if(tg.length)h+=`<div class="card"><h2>${L("What works","効いたテクニック")}</h2><p class="sub">${L("Win rate when you used each technique","使った時の成功率")}</p>${barRows(tg.map(([n,a])=>[n,a.wins/a.n*100,L(`${a.wins} of ${a.n} won`,`${a.n}回中${a.wins}回`)]))}</div>`;
+
+  h+=`<div class="card"><div class="row sp"><h2>${L("Recent plays","最近のプレイ")}</h2><button type="button" class="btn sm" data-act="add">${L("Log a past play","過去の記録を追加")}</button></div><div class="list">${sorted().slice(0,5).map(itemRow).join("")}</div></div>`;
+  v.innerHTML=h;
+}
+
+/* ---------- play ---------- */
+function renderPlay(){
+  const l=S.live,arcades=[...new Set(S.plays.map(p=>(p.arcade||"").trim()).filter(Boolean))];
+  $("v-play").innerHTML=`<div class="card"><div class="fields">
+    <label class="f">${L("Arcade","お店")}<input type="text" id="l-arcade" list="arcades" value="${esc(l.arcade)}" placeholder="${L("e.g. GiGO Akihabara","例：GiGO 秋葉原")}"></label>
+    <label class="f">${L("Machine type","台の種類")}<select id="l-machine">${MACHINES.map(m=>`<option value="${m[0]}" ${l.machine===m[0]?"selected":""}>${L(m[1],m[2])}</option>`).join("")}</select></label>
+    <label class="f full">${L("Prize you are going for","狙っている景品")}<input type="text" id="l-prize" value="${esc(l.prize)}"></label>
+    <label class="f">${L("Price per play (¥)","1回の料金（円）")}<input type="number" id="l-price" inputmode="numeric" min="0" step="10" value="${l.price}"></label>
+    <label class="f">${L("Walk-away limit (¥)","やめる上限（円）")}<input type="number" id="l-limit" inputmode="numeric" min="0" step="100" value="${l.limit}"></label>
+    <label class="f">${L("Deal: plays","まとめ買い：回数")}<input type="number" id="l-dealplays" inputmode="numeric" min="0" step="1" value="${l.dealPlays}"></label>
+    <label class="f">${L("Deal: price (¥)","まとめ買い：料金（円）")}<input type="number" id="l-dealprice" inputmode="numeric" min="0" step="100" value="${l.dealPrice}"></label>
+    <p class="sub full">${L("Set the deal on this machine, for example 3 plays for ¥500 or 6 plays for ¥500. Leave either at 0 if there is none.","この台のまとめ買いを設定。例：500円で3回、500円で6回。ない場合はどちらかを0に。")}</p>
+   </div><datalist id="arcades">${arcades.map(a=>`<option value="${esc(a)}">`).join("")}</datalist></div>
+   <div class="card stage">
+    <div style="text-align:center"><div class="count" id="l-count"></div><div class="spent" id="l-spent"></div></div>
+    <button type="button" class="coin" id="l-tap">${L("TAP","タップ")}<small id="l-tapsub"></small></button>
+    <div style="width:100%"><div class="meter" id="l-meter"><i></i></div><div class="sub" id="l-limtxt" style="margin-top:6px;text-align:center"></div></div>
+    <div class="row" style="justify-content:center"><button type="button" class="btn sm" id="l-undo">${L("Undo last","1回戻す")}</button><button type="button" class="btn sm" id="l-deal"></button><button type="button" class="btn sm ghost" id="l-reset">${L("Reset","リセット")}</button></div>
+   </div>
+   <div class="seg"><button type="button" class="btn gold" id="l-won">${L("Got it!","ゲット！")}</button><button type="button" class="btn" id="l-lost">${L("Walked away","あきらめた")}</button></div>
+   <p class="sub">${L("One tap is one play. Your count stays here if you close the app.","1タップで1回。アプリを閉じてもカウントは残ります。")}</p>`;
+  updatePlay();
+}
+function updatePlay(pop){
+  const l=S.live,c=$("l-count");if(!c)return;
+  c.textContent=L(l.plays+(l.plays===1?" play":" plays"),l.plays+"回");
+  if(pop){c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop")}
+  $("l-spent").textContent=yen(l.spent);
+  $("l-tapsub").textContent=L("1 play · ","1プレイ ")+yen(l.price);
+  const dl=$("l-deal");dl.hidden=!(l.dealPlays>0&&l.dealPrice>0);dl.textContent=L(`${l.dealPlays} plays for ${yen(l.dealPrice)}`,`${yen(l.dealPrice)}で${l.dealPlays}回`);
+  const m=$("l-meter"),hit=l.limit>0&&l.spent>=l.limit;
+  m.hidden=!(l.limit>0);m.classList.toggle("over",hit);
+  m.firstElementChild.style.width=(l.limit>0?Math.min(100,l.spent/l.limit*100):0)+"%";
+  const t=$("l-limtxt");t.className=hit?"warn":"sub";
+  t.textContent=!(l.limit>0)?"":hit?"! "+L("Limit reached. Ask staff to move it, or walk away.","上限です。店員さんに動かしてもらうか、ここでやめる。"):L(`${yen(l.limit-l.spent)} until your walk-away limit`,`上限まであと${yen(l.limit-l.spent)}`);
+  $("l-undo").disabled=!l.hist||!l.hist.length;
+  saveLive();
+}
+function saveLive(){try{localStorage.setItem("cc.live",JSON.stringify(S.live))}catch(e){}}
+function tap(n,cost){const l=S.live;l.plays+=n;l.spent+=cost;(l.hist=l.hist||[]).push([n,cost]);updatePlay(true)}
+
+/* ---------- prizes ---------- */
+function renderPrizes(){
+  const F=[["all","All","すべて"],["won","Got it","ゲット"],["lost","Missed","残念"],["unposted","Not posted","未投稿"]];
+  let list=sorted();
+  if(S.filter==="won")list=list.filter(p=>p.won);else if(S.filter==="lost")list=list.filter(p=>!p.won);else if(S.filter==="unposted")list=list.filter(p=>p.won&&!p.posted);
+  $("v-prizes").innerHTML=`<div class="row sp"><h2>${L("Prize log","景品ログ")}</h2><button type="button" class="btn sm gold" data-act="add">${L("Add","追加")}</button></div>
+   <div class="chips">${F.map(f=>`<button type="button" class="chip" data-filter="${f[0]}" aria-pressed="${S.filter===f[0]}">${L(f[1],f[2])}</button>`).join("")}</div>
+   ${list.length?`<div class="grid">${list.map(p=>{const src=photoSrc(p);return `<button type="button" class="prize" data-open="${esc(p.id)}">${src?`<img class="ph" src="${esc(src)}" alt="" loading="lazy">`:`<div class="ph">${LOGO}</div>`}
+     <div class="in"><b>${esc(title(p))}</b><span class="sub">${esc(p.date||"")} · ${num(p.plays)}${L(" plays","回")} · ${yen(p.spent)}</span>
+     <span class="row" style="gap:4px"><span class="pill ${p.won?"win":"lost"}">${p.won?L("Got it","ゲット"):L("Missed","残念")}</span>${p.won&&p.posted?`<span class="pill ok">${L("Posted","投稿済み")}</span>`:""}</span></div></button>`}).join("")}</div>`
+   :`<p class="empty">${!S.loaded?L("Loading…","読み込み中…"):S.plays.length?L("Nothing matches this filter.","この条件の記録はありません。"):L("Prizes and misses you save will show up here, with their photos.","保存した景品と失敗が、写真付きでここに並びます。")}</p>`}`;
+}
+
+/* ---------- calendar ---------- */
+function renderCalendar(){
+  const {y,m}=S.cal,first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),mk=y+"-"+pad(m+1);
+  const by=groupBy(S.plays.filter(p=>(p.date||"").startsWith(mk)),"date");
+  const dow=S.lang==="ja"?["日","月","火","水","木","金","土"]:["S","M","T","W","T","F","S"];
+  const head=S.lang==="ja"?`${y}年${m+1}月`:first.toLocaleString("en-US",{month:"long",year:"numeric"});
+  let cells=dow.map(d=>`<div class="dow">${d}</div>`).join("")+"<div></div>".repeat(first.getDay());
+  for(let d=1;d<=days;d++){const k=mk+"-"+pad(d),l=by.get(k)||[],a=agg(l);
+    cells+=`<button type="button" class="day ${l.length?"has":""} ${k===today()?"today":""}" data-day="${k}" aria-pressed="${S.cal.sel===k}" aria-label="${k}${l.length?`, ${a.wins} ${L("won","ゲット")}, ${yen(a.spent)}`:""}">
+     <span class="num">${d}</span><span class="dots">${l.slice(0,6).map(p=>`<span class="dot ${p.won?"":"m"}"></span>`).join("")}</span>${l.length?`<span class="yen">${yen(a.spent)}</span>`:""}</button>`}
+  const ma=agg([...by.values()].flat()),sel=S.cal.sel&&S.cal.sel.startsWith(mk)?S.cal.sel:null,sl=sel?(by.get(sel)||[]):[];
+  $("v-calendar").innerHTML=`<div class="card"><div class="cal-head"><button type="button" class="btn sm" data-cal="-1" aria-label="${L("Previous month","前の月")}">‹</button><b>${head}</b><button type="button" class="btn sm" data-cal="1" aria-label="${L("Next month","次の月")}">›</button></div>
+    <div class="cal">${cells}</div>
+    <div class="legend"><span><span class="dot"></span>${L("Got it","ゲット")}</span><span><span class="dot m"></span>${L("Missed","残念")}</span><span>${L(`This month: ${ma.wins} prizes, ${yen(ma.spent)}`,`今月：景品${ma.wins}個、${yen(ma.spent)}`)}</span></div></div>
+   <div class="card"><h2>${sel?esc(sel):L("Pick a day","日付を選ぶ")}</h2>${sel?(sl.length?`<div class="list">${sl.map(itemRow).join("")}</div>`:`<p class="empty">${L("No plays this day.","この日の記録はありません。")}</p>`):`<p class="empty">${L("Tap a day to see what you got.","日付をタップすると、その日の景品が見られます。")}</p>`}</div>`;
+}
+
+/* ---------- tips ---------- */
+function renderTips(){
+  $("v-tips").innerHTML=`<h2>${L("Tips for Japanese crane games","クレーンゲームのコツ")}</h2>`+
+   TIPS.map((s,i)=>`<details ${i===0?"open":""}><summary>${L(s.t[0],s.t[1])}</summary><ul>${s.items.map(x=>`<li>${L(x[0],x[1])}</li>`).join("")}</ul></details>`).join("")+
+   `<details><summary>${L("Asking staff for help","店員さんに頼む")}</summary><p class="sub" style="margin-bottom:8px">${L("Asking staff to move or reset a prize is normal, and they often help more once you have played a few times. Be polite and say thank you (ありがとうございます).","景品を動かしたり戻したりしてもらうのは普通のこと。何回かプレイした後だと手伝ってもらいやすい。丁寧に、お礼も忘れずに。")}</p>
+    ${PHRASES.map(p=>`<div class="phrase"><b lang="ja">${p[0]}</b><i>${p[1]}</i>${p[2]}</div>`).join("")}</details>`;
+}
+
+function renderData(){renderHome();renderPrizes();renderCalendar()}
+function renderAll(){renderChrome();renderData();renderPlay();renderTips();showTab(S.tab,true)}
+
+/* ---------- sheets ---------- */
+const sheet=$("sheet");
+function openSheet(html){sheet.innerHTML=`<div class="sheet">${html}</div>`;if(!sheet.open){try{sheet.showModal()}catch(e){sheet.setAttribute("open","")}}sheet.scrollTop=0}
+function closeSheet(){try{sheet.close()}catch(e){sheet.removeAttribute("open")}sheet.innerHTML=""}
+sheet.addEventListener("click",e=>{if(e.target===sheet)closeSheet()});
+
+let formCtx=null;
+function openForm(p,fromLive){
+  const isNew=!p.id;formCtx={p,fromLive,isNew};
+  openSheet(`<h2>${isNew?L("Save this play","プレイを保存"):L("Edit play","記録を編集")}</h2>
+   <div class="seg" role="group" aria-label="${L("Result","結果")}"><button type="button" class="chip" id="f-won" aria-pressed="${!!p.won}">${L("Got it!","ゲット！")}</button><button type="button" class="chip" id="f-lost" aria-pressed="${!p.won}">${L("Missed","残念")}</button></div>
+   <div class="fields">
+    <label class="f full">${L("Prize","景品")}<input type="text" id="f-prize" value="${esc(p.prize||"")}"></label>
+    <label class="f">${L("Date","日付")}<input type="date" id="f-date" value="${esc(p.date||today())}"></label>
+    <label class="f">${L("Arcade","お店")}<input type="text" id="f-arcade" list="arcades" value="${esc(p.arcade||"")}"></label>
+    <label class="f">${L("Machine type","台の種類")}<select id="f-machine">${MACHINES.map(m=>`<option value="${m[0]}" ${p.machine===m[0]?"selected":""}>${L(m[1],m[2])}</option>`).join("")}</select></label>
+    <label class="f">${L("Prize type","景品の種類")}<select id="f-cat">${CATS.map(m=>`<option value="${m[0]}" ${p.cat===m[0]?"selected":""}>${L(m[1],m[2])}</option>`).join("")}</select></label>
+    <label class="f">${L("Plays","回数")}<input type="number" id="f-plays" inputmode="numeric" min="0" value="${num(p.plays)}"></label>
+    <label class="f">${L("Spent (¥)","使った金額（円）")}<input type="number" id="f-spent" inputmode="numeric" min="0" step="100" value="${num(p.spent)}"></label>
+    <label class="f full">${L("What it is worth (¥, optional)","景品の価値（円・任意）")}<input type="number" id="f-value" inputmode="numeric" min="0" step="100" value="${p.value?num(p.value):""}"></label>
+   </div>
+   <div><div class="lab" style="margin-bottom:6px">${L("Techniques used","使ったテクニック")}</div><div class="chips" id="f-tags">${TAGS.map(t=>`<button type="button" class="chip" data-tag="${t[0]}" aria-pressed="${(p.tags||[]).includes(t[0])}">${L(t[1],t[2])}</button>`).join("")}</div></div>
+   <label class="f">${p.photoPath?L("Replace photo","写真を変更"):L("Photo","写真")}<input type="file" id="f-photo" accept="image/*"></label>
+   <label class="f">${L("Notes","メモ")}<textarea id="f-notes">${esc(p.notes||"")}</textarea></label>
+   <div class="row"><button type="button" class="btn grow" data-close>${L("Cancel","キャンセル")}</button><button type="button" class="btn gold grow" id="f-save">${L("Save","保存")}</button></div>`);
+}
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
+    const s=Math.min(1,1400/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    return await new Promise(ok=>c.toBlob(ok,"image/jpeg",.85))||file;
+  }catch(e){return file}finally{URL.revokeObjectURL(url)}
+}
+async function saveForm(){
+  const {p,fromLive,isNew}=formCtx,btn=$("f-save");btn.disabled=true;btn.textContent=L("Saving…","保存中…");
+  const rec={...p,id:p.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+    won:$("f-won").getAttribute("aria-pressed")==="true",prize:$("f-prize").value.trim(),date:$("f-date").value||today(),arcade:$("f-arcade").value.trim(),
+    machine:$("f-machine").value,cat:$("f-cat").value,plays:num($("f-plays").value),spent:num($("f-spent").value),value:num($("f-value").value),
+    tags:[...document.querySelectorAll("#f-tags [aria-pressed=true]")].map(b=>b.dataset.tag),notes:$("f-notes").value.trim(),
+    posted:!!p.posted,by:p.by||S.me||"",byName:p.by&&p.by!==S.me?(p.byName||""):myName(),createdAt:p.createdAt||Date.now()};
+  try{
+    const f=$("f-photo")&&$("f-photo").files[0];
+    if(f){const path=rec.id+"-"+Date.now().toString(36)+".jpg",old=rec.photoPath;
+      const up=await sb.storage.from("photos").upload(path,await shrink(f),{contentType:"image/jpeg"});if(up.error)throw up.error;
+      rec.photoPath=path;if(old)sb.storage.from("photos").remove([old]).catch(()=>{})}
+    await putPlay(rec);
+    if(fromLive){const o=S.live;S.live=Object.assign(newLive(),{arcade:rec.arcade,price:o.price,dealPlays:o.dealPlays,dealPrice:o.dealPrice});renderPlay()}
+    closeSheet();toast(rec.won?L("Saved. Nice catch!","保存しました。ナイスゲット！"):L("Saved.","保存しました。"));
+    if(isNew&&fromLive){S.cal.sel=rec.date;showTab(rec.won?"prizes":"home")}
+  }catch(e){btn.disabled=false;btn.textContent=L("Save","保存");toast(L("Could not save: ","保存できませんでした：")+(e&&e.message||e))}
+}
+
+function openDetail(id){
+  const p=S.plays.find(x=>x.id===id);if(!p)return;const src=photoSrc(p);
+  const rows=[[L("Result","結果"),p.won?L("Got it","ゲット"):L("Missed","残念")],[L("Date","日付"),p.date],[L("Arcade","お店"),p.arcade],[L("Machine","台"),nameOf(MACHINES,p.machine)],[L("Prize type","種類"),nameOf(CATS,p.cat)],
+   [L("Plays","回数"),num(p.plays)],[L("Spent","金額"),yen(p.spent)],[L("Worth","価値"),p.value?yen(p.value):""],[L("Techniques","テクニック"),(p.tags||[]).map(t=>nameOf(TAGS,t)).filter(Boolean).join(", ")],[L("Logged by","記録者"),who(p.by)],[L("Notes","メモ"),p.notes]].filter(r=>r[1]!==""&&r[1]!=null);
+  openSheet(`${src?`<img class="photo" src="${esc(src)}" alt="${esc(title(p))}">`:""}<h2>${esc(title(p))}</h2>
+   <dl class="kv">${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
+   <div class="row">${p.won?`<button type="button" class="btn gold grow" data-ig="${esc(p.id)}">${L("Instagram caption","インスタ投稿文")}</button>`:""}<button type="button" class="btn grow" data-edit="${esc(p.id)}">${L("Edit","編集")}</button></div>
+   <div class="row"><button type="button" class="btn danger grow" data-del="${esc(p.id)}">${L("Delete","削除")}</button><button type="button" class="btn grow" data-close>${L("Close","閉じる")}</button></div>`);
+}
+function caption(p){
+  const head=S.lang==="ja"?`${title(p)} ゲット！\n${num(p.plays)}回・${yen(p.spent)}${p.arcade?"（"+p.arcade+"）":""}`:`Got it! ${title(p)}\n${num(p.plays)} plays, ${yen(p.spent)}${p.arcade?" at "+p.arcade:""}`;
+  return head+"\n\n#craneclubb #cranegame #ufocatcher #clawmachine #クレーンゲーム #UFOキャッチャー #ゲーセン #japan";
+}
+function openIG(id){
+  const p=S.plays.find(x=>x.id===id);if(!p)return;
+  igFile=null;const src=photoSrc(p);
+  if(src&&navigator.share)fetch(src).then(r=>r.blob()).then(b=>{igFile=new File([b],"crane-clubb.jpg",{type:b.type||"image/jpeg"})}).catch(()=>{});
+  openSheet(`<h2>${L("Post to Instagram","インスタに投稿")}</h2>
+   <p class="sub">${navigator.share?L("Share sends the photo to Instagram through your phone's share menu and copies the caption, so you can paste it there. For a video, open Instagram and pick it from your phone.","「シェア」でスマホの共有メニューから写真をインスタへ送り、投稿文もコピーします。インスタで貼り付けてください。動画はインスタを開いてスマホから選びます。"):L("Copy the caption, open Instagram, and pick the photo or video from your phone.","投稿文をコピーして、インスタを開き、スマホの写真や動画を選んでください。")}</p>
+   <label class="f">${L("Caption","投稿文")}<textarea id="ig-text" style="min-height:150px">${esc(caption(p))}</textarea></label>
+   ${navigator.share?`<button type="button" class="btn gold" id="ig-share">${L("Share to Instagram","インスタにシェア")}</button>`:""}
+   <div class="row"><button type="button" class="btn ${navigator.share?"":"gold"} grow" id="ig-copy">${L("Copy caption","投稿文をコピー")}</button><a class="btn grow" href="https://www.instagram.com/crane_clubb/" target="_blank" rel="noopener">${L("Open Instagram","インスタを開く")}</a></div>
+   <div class="row"><button type="button" class="btn grow" data-posted="${esc(p.id)}">${p.posted?L("Mark as not posted","未投稿に戻す"):L("Mark as posted","投稿済みにする")}</button><button type="button" class="btn grow" data-close>${L("Close","閉じる")}</button></div>`);
+}
+function openBudget(){
+  openSheet(`<h2>${L("Monthly budget","1か月の予算")}</h2><p class="sub">${L("Shared between both of you.","2人共通の予算です。")}</p>
+   <label class="f">${L("Budget (¥)","予算（円）")}<input type="number" id="b-val" inputmode="numeric" min="0" step="500" value="${S.budget}"></label>
+   <div class="row"><button type="button" class="btn grow" data-close>${L("Cancel","キャンセル")}</button><button type="button" class="btn gold grow" id="b-save">${L("Save","保存")}</button></div>`);
+}
+async function putPlay(rec){
+  const r=await sb.from("plays").upsert({id:rec.id,data:rec,updated_at:new Date().toISOString()});if(r.error)throw r.error;
+  S.plays=S.plays.filter(x=>x.id!==rec.id).concat(rec);renderData();
+}
+async function patchPlay(id,patch){
+  try{const p=S.plays.find(x=>x.id===id);if(!p)return false;await putPlay({...p,...patch});return true}
+  catch(e){toast(L("Could not save: ","保存できませんでした：")+(e&&e.message||e));return false}
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("button,a");if(!t)return;const d=t.dataset;
+  if(d.lang){S.lang=d.lang;try{localStorage.setItem("cc.lang",S.lang)}catch(x){}renderAll();renderAuth();return}
+  if(d.tab){showTab(d.tab);return}
+  if("close" in d){closeSheet();return}
+  if(d.act==="budget"){openBudget();return}
+  if(d.act==="account"){openAccount();return}
+  if(d.auth){authAction(d.auth,t);return}
+  if(d.act==="add"){openForm({won:true,machine:"two",cat:"plush",date:S.cal.sel&&S.tab==="calendar"?S.cal.sel:today()},false);return}
+  if(d.open){openDetail(d.open);return}
+  if(d.ig){openIG(d.ig);return}
+  if(d.edit){const p=S.plays.find(x=>x.id===d.edit);if(p)openForm({...p},false);return}
+  if(d.filter){S.filter=d.filter;renderPrizes();return}
+  if(d.cal){const n=new Date(S.cal.y,S.cal.m+Number(d.cal),1);S.cal.y=n.getFullYear();S.cal.m=n.getMonth();renderCalendar();return}
+  if(d.day){S.cal.sel=d.day;renderCalendar();return}
+  if(d.tag){t.setAttribute("aria-pressed",t.getAttribute("aria-pressed")!=="true");return}
+  if(d.posted){const p=S.plays.find(x=>x.id===d.posted);if(p&&await patchPlay(p.id,{posted:!p.posted})){closeSheet();toast(L("Updated.","更新しました。"))}return}
+  if(d.del){if(d.armed){const p=S.plays.find(x=>x.id===d.del);try{const r=await sb.from("plays").delete().eq("id",d.del);if(r.error)throw r.error;S.plays=S.plays.filter(x=>x.id!==d.del);renderData();
+        if(p&&p.photoPath)sb.storage.from("photos").remove([p.photoPath]).catch(()=>{});closeSheet();toast(L("Deleted.","削除しました。"))}catch(x){toast(L("Could not delete: ","削除できませんでした：")+(x&&x.message||x))}}
+    else{d.armed="1";t.textContent=L("Tap again to delete for good","もう一度タップで完全に削除")}return}
+  switch(t.id){
+    case "l-tap":tap(1,num(S.live.price));break;
+    case "l-deal":tap(num(S.live.dealPlays),num(S.live.dealPrice));break;
+    case "l-undo":{const h=S.live.hist&&S.live.hist.pop();if(h){S.live.plays-=h[0];S.live.spent-=h[1];updatePlay()}break}
+    case "l-reset":if(t.dataset.armed2){const a=S.live.arcade;S.live=newLive();S.live.arcade=a;renderPlay()}else{t.dataset.armed2="1";t.textContent=L("Tap again to clear","もう一度で消去")}break;
+    case "l-won":case "l-lost":{const l=S.live;openForm({won:t.id==="l-won",prize:l.prize,arcade:l.arcade,machine:l.machine,cat:"plush",plays:l.plays,spent:l.spent,date:today()},true);break}
+    case "f-won":case "f-lost":$("f-won").setAttribute("aria-pressed",t.id==="f-won");$("f-lost").setAttribute("aria-pressed",t.id==="f-lost");break;
+    case "f-save":saveForm();break;
+    case "ig-share":{const text=$("ig-text").value;try{await navigator.clipboard.writeText(text)}catch(x){}
+      const files=igFile?[igFile]:[];const data=files.length&&navigator.canShare&&navigator.canShare({files})?{files,text}:{text};
+      try{await navigator.share(data)}catch(x){if(!x||x.name!=="AbortError")toast(L("Sharing did not open. Use Copy caption and Open Instagram.","共有を開けませんでした。コピーして「インスタを開く」を使ってください。"))}break}
+    case "ig-copy":try{await navigator.clipboard.writeText($("ig-text").value);toast(L("Caption copied.","コピーしました。"))}catch(x){$("ig-text").select();toast(L("Copy blocked. The text is selected, copy it by hand.","コピーできません。選択された文を手動でコピーしてください。"))}break;
+    case "b-save":{const v=num($("b-val").value);try{const r=await sb.from("settings").upsert({id:"main",data:{monthlyBudget:v}});if(r.error)throw r.error;S.budget=v;renderHome();closeSheet()}catch(x){toast(L("Could not save: ","保存できませんでした：")+(x&&x.message||x))}break}
+  }
+});
+document.addEventListener("input",e=>{
+  const m={"l-arcade":"arcade","l-prize":"prize","l-machine":"machine"}[e.target.id];
+  if(m){S.live[m]=e.target.value;saveLive()}
+  else if(e.target.id==="l-price"){S.live.price=num(e.target.value);updatePlay()}
+  else if(e.target.id==="l-limit"){S.live.limit=num(e.target.value);updatePlay()}
+  else if(e.target.id==="l-dealplays"){S.live.dealPlays=Math.round(num(e.target.value));updatePlay()}
+  else if(e.target.id==="l-dealprice"){S.live.dealPrice=num(e.target.value);updatePlay()}
+});
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))showTab(h,true)});
+
+/* ---------- account ---------- */
+let authMode="in",authMsg="";
+function renderAuth(){
+  const a=$("auth"),app=$("app");
+  if(session){a.hidden=true;app.classList.remove("out");return}
+  app.classList.add("out");a.hidden=false;
+  if(!sb){a.innerHTML=`<div class="hero">${LOGO}<b>${L("CRANE CLUBB","クレーンクラブ")}</b></div><p class="msg">${L("The app is not connected to its database yet. Add the project URL and key to config.js.","まだデータベースに接続されていません。config.js にプロジェクトのURLとキーを入れてください。")}</p>`;return}
+  const up=authMode==="up",keep={n:$("a-name")&&$("a-name").value,e:$("a-email")&&$("a-email").value};
+  a.innerHTML=`<div class="hero">${LOGO}<b>${L("CRANE CLUBB","クレーンクラブ")}</b><span class="sub">${L("Our crane game log","ふたりのクレーンゲーム記録")}</span></div>
+   ${up?`<label class="f">${L("Your name","名前")}<input type="text" id="a-name" autocomplete="nickname" value="${esc(keep.n||"")}"></label>`:""}
+   <label class="f">${L("Email","メールアドレス")}<input type="email" id="a-email" autocomplete="email" value="${esc(keep.e||"")}"></label>
+   <label class="f">${L("Password","パスワード")}<input type="password" id="a-pass" autocomplete="${up?"new-password":"current-password"}"></label>
+   <button type="button" class="btn gold" data-auth="${up?"up":"in"}">${up?L("Create account","アカウントを作る"):L("Log in","ログイン")}</button>
+   <div class="msg" id="a-msg">${esc(authMsg)}</div>
+   <div class="row" style="justify-content:center"><button type="button" class="link" data-auth="mode">${up?L("I already have an account","アカウントを持っています"):L("Create an account","アカウントを作る")}</button>
+   ${up?"":`<button type="button" class="link" data-auth="reset">${L("Forgot password","パスワードを忘れた")}</button>`}</div>`;
+}
+async function authAction(kind,btn){
+  if(kind==="mode"){authMode=authMode==="up"?"in":"up";authMsg="";renderAuth();return}
+  if(kind==="out"){closeSheet();await sb.auth.signOut();return}
+  if(kind==="save"){const name=$("ac-name").value.trim(),pw=$("ac-pass").value,upd={};if(name)upd.data={name};if(pw)upd.password=pw;
+    if(pw&&pw.length<8){toast(L("Use at least 8 characters.","8文字以上にしてください。"));return}
+    const r=await sb.auth.updateUser(upd);if(r.error){toast(r.error.message);return}
+    if(r.data&&r.data.user&&session)session.user=r.data.user;closeSheet();renderChrome();toast(L("Saved.","保存しました。"));return}
+  const email=($("a-email").value||"").trim(),pass=$("a-pass")?$("a-pass").value:"";
+  const say=m=>{authMsg=m;const e=$("a-msg");if(e)e.textContent=m};
+  if(!email){say(L("Enter your email.","メールアドレスを入れてください。"));return}
+  if(kind==="reset"){const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+    say(r.error?r.error.message:L("Check your email for a link to set a new password.","メールのリンクから新しいパスワードを設定してください。"));return}
+  if(pass.length<8){say(L("The password needs at least 8 characters.","パスワードは8文字以上にしてください。"));return}
+  btn.disabled=true;
+  if(kind==="up"){const name=($("a-name").value||"").trim();
+    const r=await sb.auth.signUp({email,password:pass,options:{data:{name},emailRedirectTo:location.origin+location.pathname}});
+    btn.disabled=false;
+    if(r.error)say(r.error.message);else if(!r.data.session){authMode="in";authMsg=L("Almost there. Open the confirmation email we sent, then log in here.","あと少し。届いた確認メールを開いてから、ここでログインしてください。");renderAuth()}
+  }else{const r=await sb.auth.signInWithPassword({email,password:pass});btn.disabled=false;if(r.error)say(r.error.message==="Invalid login credentials"?L("Wrong email or password.","メールアドレスかパスワードが違います。"):r.error.message)}
+}
+function openAccount(recover){
+  openSheet(`<h2>${recover?L("Set a new password","新しいパスワードを設定"):L("Account","アカウント")}</h2><p class="sub">${esc(session&&session.user.email||"")}</p>
+   <label class="f">${L("Your name","名前")}<input type="text" id="ac-name" value="${esc(myName())}"></label>
+   <label class="f">${L("New password (leave empty to keep)","新しいパスワード（変えない場合は空欄）")}<input type="password" id="ac-pass" autocomplete="new-password"></label>
+   <div class="row"><button type="button" class="btn grow" data-close>${L("Close","閉じる")}</button><button type="button" class="btn gold grow" data-auth="save">${L("Save","保存")}</button></div>
+   ${recover?"":`<button type="button" class="btn danger" data-auth="out">${L("Log out","ログアウト")}</button>`}`);
+}
+
+/* ---------- data ---------- */
+let reloadT;
+function queueReload(){clearTimeout(reloadT);reloadT=setTimeout(reload,250)}
+async function reload(){
+  if(!sb||!session)return;
+  try{
+    const [a,b]=await Promise.all([sb.from("plays").select("id,data"),sb.from("settings").select("id,data").eq("id","main").maybeSingle()]);
+    if(a.error)throw a.error;
+    S.plays=(a.data||[]).map(r=>({...r.data,id:r.id}));S.loaded=true;S.loadFailed=false;
+    S.names={};for(const p of [...S.plays].sort((x,y)=>(x.createdAt||0)-(y.createdAt||0)))if(p.by&&p.byName)S.names[p.by]=p.byName;
+    if(b.data&&b.data.data){const v=Number(b.data.data.monthlyBudget);if(isFinite(v))S.budget=v}
+  }catch(e){if(!S.loaded){S.loaded=true;S.loadFailed=true}}
+  renderChrome();renderData();
+  if(S.tab!=="play"){const dl=$("arcades");if(dl)dl.innerHTML=[...new Set(S.plays.map(p=>(p.arcade||"").trim()).filter(Boolean))].map(a=>`<option value="${esc(a)}">`).join("")}
+}
+function connect(){
+  if(!CFG.url||!CFG.key||!window.supabase){renderAuth();return}
+  sb=window.supabase.createClient(CFG.url,CFG.key);
+  sb.auth.onAuthStateChange((ev,sess)=>{
+    const was=session&&session.user.id;session=sess;S.me=sess?sess.user.id:null;
+    setTimeout(()=>{ // never call the client from inside this callback
+      renderChrome();renderAuth();
+      if(!sess){S.plays=[];S.loaded=false;renderData();return}
+      if(was!==sess.user.id||!S.loaded)reload();
+      if(ev==="PASSWORD_RECOVERY")openAccount(true);
+    },0);
+  });
+  sb.channel("cc").on("postgres_changes",{event:"*",schema:"public",table:"plays"},queueReload)
+    .on("postgres_changes",{event:"*",schema:"public",table:"settings"},queueReload).subscribe();
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)queueReload()});
+}
+
+/* ---------- boot ---------- */
+(function start(){
+  try{const l=localStorage.getItem("cc.lang");if(l==="ja"||l==="en")S.lang=l;else if((navigator.language||"").startsWith("ja"))S.lang="ja"}catch(e){}
+  let live=null;try{live=JSON.parse(localStorage.getItem("cc.live")||"null")}catch(e){}
+  S.live=Object.assign(newLive(),live&&typeof live==="object"?live:{});
+  const h=location.hash.slice(1);S.tab=TABS.some(t=>t[0]===h)?h:"home";
+  renderAll();renderAuth();connect();
+})();
+</script>
+</body>
+</html>
