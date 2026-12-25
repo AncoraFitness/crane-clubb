@@ -200,6 +200,40 @@ dialog::backdrop{background:rgba(3,14,10,.7)}
 .kv dt{color:var(--muted)}.kv dd{margin:0;overflow-wrap:anywhere}
 #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--cream);color:var(--felt);padding:9px 16px;border-radius:99px;font-weight:700;font-size:13px;max-width:90%;z-index:50}
 #toast[hidden]{display:none}
+
+/* ---- readability pass: larger type, stronger contrast, bigger touch targets ---- */
+:root{--felt:#08221A;--muted:#C2D6CC;--line:#2F6E57}
+body{font-size:17px}
+.card{background:linear-gradient(180deg,#1B4F3E,#153F31)}
+.item{background:#0B2A20}
+h2{font-size:19px}
+.lab{font-size:12.5px}
+.sub{font-size:14.5px}
+.big{font-size:31px}.big small{font-size:15px}
+.tiles b{font-size:25px}
+.btn{font-size:16px;min-height:48px}
+.btn.sm{font-size:14.5px;min-height:40px;padding:8px 13px}
+.chip{font-size:15px;padding:9px 15px}
+.pill{font-size:12.5px;padding:2px 10px}
+.item{padding:10px 12px}
+.item .txt b{font-size:16.5px}.item .txt span{font-size:14px}
+.bar-row .top{font-size:14.5px}.track{height:10px}
+.col,.col b{font-size:12.5px}
+nav button{font-size:12.5px}nav button svg{width:25px;height:25px}
+label.f{font-size:14px}
+.cal .dow{font-size:12.5px}
+.day{font-size:15.5px;min-height:62px}.day .yen{font-size:11px;color:var(--cream)}.dot{width:8px;height:8px}
+.legend{font-size:13.5px}
+.prize b{font-size:16px}.prize .sub{font-size:13.5px}
+.wm{font-size:16px;white-space:nowrap}.wm small,.wm a{font-size:12.5px}
+.wm a{display:block;font-family:var(--body);color:var(--muted);margin-top:2px;text-decoration:underline}
+.lang button{font-size:13.5px}
+details ul{font-size:16px}
+.kv{font-size:16px}
+.count{font-size:50px}.spent{font-size:22px}
+.ig{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--cream)}
+.ig svg{width:34px;height:34px;flex:none;fill:none;stroke:var(--gold);stroke-width:1.8}
+.ig .txt{flex:1;min-width:0}.ig b{display:block}
 </style>
 </head>
 <body>
@@ -318,7 +352,7 @@ function rateLine(a){return L(`${a.wins} of ${a.n} won`,`${a.n}回中${a.wins}�
 /* ---------- header / nav ---------- */
 function renderChrome(){
   document.documentElement.lang=S.lang;
-  $("hd").innerHTML=`${LOGO}<div class="wm">${L("CRANE CLUBB","クレーンクラブ")}<small>@crane_clubb</small></div>
+  $("hd").innerHTML=`${LOGO}<div class="wm">${L("CRANE CLUBB","クレーンクラブ")}<a href="https://www.instagram.com/crane_clubb/" target="_blank" rel="noopener">@crane_clubb</a></div>
    <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="${S.lang==="en"}">EN</button><button type="button" data-lang="ja" aria-pressed="${S.lang==="ja"}">日本語</button></div>
    ${session?`<button type="button" class="acct" data-act="account" aria-label="${L("Account","アカウント")}">${esc((myName()||"?").slice(0,1).toUpperCase())}</button>`:""}`;
   $("nav").innerHTML=TABS.map(t=>`<button type="button" data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${t[3]}</svg>${L(t[1],t[2])}</button>`).join("");
@@ -357,10 +391,11 @@ function renderHome(){
   const lv=S.live;
   h=(lv&&lv.plays>0?`<div class="card cta"><div class="txt"><div class="lab">${L("Play in progress","プレイ中")}</div><b>${L(lv.plays+(lv.plays===1?" play":" plays"),lv.plays+"回")} · ${yen(lv.spent)}</b></div><button type="button" class="btn gold" data-tab="play">${L("Continue","続ける")}</button></div>`
     :`<button type="button" class="btn gold xl" data-tab="play">${L("Start a play","プレイを始める")}</button>`)+h;
+  const igCard=`<a class="card ig" href="https://www.instagram.com/crane_clubb/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".8" fill="#E8B84A"/></svg><span class="txt"><b>${L("Our Instagram","ふたりのインスタ")}</b><span class="sub">@crane_clubb</span></span><span class="btn sm gold">${L("Open","開く")}</span></a>`;
   if(!S.loaded){h+=`<div class="card empty">${L("Loading your plays…","読み込み中…")}</div>`;v.innerHTML=h;return}
   if(!all.length){
     h+=`<div class="card"><h2>${L("No plays logged yet","まだ記録がありません")}</h2><p class="sub" style="margin-top:6px">${L("At the machine, open Play and tap the gold coin once per try. When you finish, save what happened and add a photo. Your stats and calendar fill in from there.","台の前で「プレイ」を開いて、1回ごとに金のコインをタップ。終わったら結果と写真を保存。統計とカレンダーが自動で増えていきます。")}</p>
-     <div class="row" style="margin-top:12px"><button type="button" class="btn grow" data-act="add">${L("Log a past play","過去の記録を追加")}</button></div></div>`;
+     <div class="row" style="margin-top:12px"><button type="button" class="btn grow" data-act="add">${L("Log a past play","過去の記録を追加")}</button></div></div>`+igCard;
     v.innerHTML=h;return;
   }
   h+=`<div class="tiles">
@@ -370,6 +405,7 @@ function renderHome(){
    <div class="card"><div class="lab">${L("Plays per prize","1個あたり回数")}</div><b>${tot.wins?(tot.plays/tot.wins).toFixed(1):"–"}</b></div></div>
    <p class="sub">${L(`All time: ${yen(tot.spent)} over ${tot.n} ${tot.n===1?"machine":"machines"}. Cost per prize counts the misses too.`,`通算：${tot.n}台で${yen(tot.spent)}。1個あたりには失敗した分も含みます。`)}${tot.value?" "+L(`Your prizes are worth about ${yen(tot.value)}.`,`景品の価値は約${yen(tot.value)}。`):""}</p>`;
 
+  h+=igCard;
   // to post
   const queue=sorted().filter(p=>p.won&&!p.posted);
   if(queue.length)h+=`<div class="card"><h2>${L("Not on Instagram yet","まだインスタに未投稿")}</h2><div class="list">${queue.slice(0,4).map(p=>`<div class="item"><span class="txt"><b>${esc(title(p))}</b><span>${esc(fd(p.date))}</span></span><button type="button" class="btn sm gold" data-ig="${esc(p.id)}">${L("Caption","投稿文")}</button></div>`).join("")}</div>${queue.length>4?`<p class="sub" style="margin-top:8px">${L(`and ${queue.length-4} more in Prizes`,`ほか${queue.length-4}件は「景品」に`)}</p>`:""}</div>`;
