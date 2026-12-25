@@ -46,7 +46,7 @@ h2{font-family:var(--display);font-weight:400;font-size:17px;color:var(--gold);t
 
 #banner{background:var(--felt-3);border-bottom:1px solid var(--line);padding:8px 16px;font-size:13px;color:var(--cream);flex:none}
 main{flex:1;overflow-y:auto;min-height:0}
-.view{padding:16px 16px 40px;display:flex;flex-direction:column;gap:14px}
+.view{padding:16px 16px 52px;display:flex;flex-direction:column;gap:14px}
 .view[hidden]{display:none}
 
 /* nav */
@@ -67,7 +67,10 @@ nav button{border:0;background:transparent;color:var(--muted);font-size:11px;fon
 nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-current="page"]{color:var(--gold)}
 nav button[data-tab="play"]{color:var(--gold)}
-nav button[data-tab="play"] svg{width:50px;height:50px;padding:11px;margin-top:-24px;border-radius:50%;background:linear-gradient(180deg,#F1C963,var(--gold));color:var(--gold-ink);stroke-width:2;box-shadow:0 0 0 5px var(--felt-2),0 0 20px rgba(232,184,74,.45)}
+nav button[data-tab="play"] svg{width:62px;height:62px;padding:14px;margin-top:-34px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#F6D888 0 12%,var(--gold) 46%,#C9952B 100%);color:var(--gold-ink);stroke-width:2;box-shadow:0 0 0 5px var(--felt-2),0 0 0 7px var(--gold),0 0 22px rgba(232,184,74,.5)}
+nav button[data-tab="play"]{font-size:12px}
+.setup-sum{display:flex;gap:10px;align-items:center;text-align:left;width:100%;color:var(--cream)}
+.setup-sum .txt{flex:1;min-width:0}.setup-sum b{display:block;overflow-wrap:anywhere}.setup-sum span.sub{display:block}
 .cta{display:flex;align-items:center;gap:12px}
 .cta .txt{flex:1;min-width:0}.cta b{display:block;font-family:var(--display);font-weight:400;color:var(--gold);font-size:18px}
 details.fold{border-radius:14px}
@@ -245,8 +248,8 @@ const CATS=[["plush","Plush","ぬいぐるみ"],["figure","Figure","フィギュ
 const TAGS=[["slide","Rotate & slide","ずらし"],["center","Center grab","重心つかみ"],["push","Arm push","押し"],["hook","Tag hook","タグ掛け"],["tate","Tate-hame","縦ハメ"],["yoko","Yoko-hame","横ハメ"],["assist","Staff assist","アシスト"]];
 const nameOf=(list,k)=>{const r=list.find(x=>x[0]===k);return r?L(r[1],r[2]):""};
 const TABS=[["home","Home","ホーム",'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'],
- ["play","Play","プレイ",'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.5 10h5M9.5 13h5"/>'],
  ["prizes","Prizes","景品",'<rect x="4" y="10" width="16" height="10" rx="1"/><path d="M3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/>'],
+ ["play","Play","プレイ",'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.5 10h5M9.5 13h5"/>'],
  ["calendar","Calendar","カレンダー",'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'],
  ["tips","Tips","コツ",'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>']];
 
@@ -396,12 +399,14 @@ function renderHome(){
 }
 
 /* ---------- play ---------- */
+const DEALS=[[0,0],[3,500],[6,500]],PRICES=[100,200,300];
+function dealText(l){return l.dealPlays>0&&l.dealPrice>0?L(`${l.dealPlays} for ${yen(l.dealPrice)}`,`${yen(l.dealPrice)}で${l.dealPlays}回`):L("no deal","まとめ買いなし")}
 function renderPlay(){
-  const l=S.live,arcades=[...new Set(S.plays.map(p=>(p.arcade||"").trim()).filter(Boolean))];
-  const prices=[100,200,300],pc=l.pc||!prices.includes(l.price);
-  const deals=[[0,0],[3,500],[6,500]],di=deals.findIndex(d=>d[0]===l.dealPlays&&d[1]===l.dealPrice),dc=l.dc||di<0;
-  const pl=players();if(!pl.includes(l.player))l.player=pl[0];
-  $("v-play").innerHTML=`<div class="card stage">
+  const l=S.live,pl=players();if(!pl.includes(l.player))l.player=pl[0];
+  const line1=[l.arcade,nameOf(MACHINES,l.machine),l.prize].filter(Boolean).join(" · ");
+  $("v-play").innerHTML=`<button type="button" class="card setup-sum" data-act="setup"><span class="txt"><span class="lab">${L("This machine","この台")}</span><b>${esc(line1)}</b>
+     <span class="sub">${yen(l.price)}${L(" per play","/回")} · ${esc(dealText(l))}${l.limit>0?" · "+L("limit ","上限 ")+yen(l.limit):""}</span></span><span class="btn sm">${L("Change","変更")}</span></button>
+   <div class="card stage">
     <div class="optrow" style="align-items:center"><div class="lab">${L("Who is playing now?","いまプレイしているのは？")}</div><div class="chips" role="group">${pl.map(id=>`<button type="button" class="chip" data-player="${esc(id)}" aria-pressed="${l.player===id}">${esc(who(id))}</button>`).join("")}</div></div>
     <div style="text-align:center"><div class="count" id="l-count"></div><div class="spent" id="l-spent"></div><div class="sub" id="l-who"></div></div>
     <button type="button" class="coin" id="l-tap">${L("TAP","タップ")}<small id="l-tapsub"></small></button>
@@ -409,20 +414,25 @@ function renderPlay(){
     <div class="row" style="justify-content:center"><button type="button" class="btn sm" id="l-undo">${L("Undo last","1回戻す")}</button><button type="button" class="btn sm" id="l-deal"></button><button type="button" class="btn sm ghost" id="l-reset">${L("Reset","リセット")}</button></div>
    </div>
    <div class="seg"><button type="button" class="btn gold xl" id="l-won">${L("Got it!","ゲット！")}</button><button type="button" class="btn xl" id="l-lost">${L("Walked away","あきらめた")}</button></div>
-   <div class="card" style="display:flex;flex-direction:column;gap:12px">
-    <div class="optrow"><div class="lab">${L("Price per play","1回の料金")}</div><div class="chips">${prices.map(v=>`<button type="button" class="chip" data-price="${v}" aria-pressed="${!pc&&l.price===v}">${yen(v)}</button>`).join("")}<button type="button" class="chip" data-price="other" aria-pressed="${pc}">${L("Other","その他")}</button></div>
-     ${pc?`<label class="f">${L("Price per play (¥)","1回の料金（円）")}<input type="number" id="l-price" inputmode="numeric" min="0" step="10" value="${l.price}"></label>`:""}</div>
-    <div class="optrow"><div class="lab">${L("Deal on this machine","この台のまとめ買い")}</div><div class="chips">${deals.map((d,i)=>`<button type="button" class="chip" data-deal="${i}" aria-pressed="${!dc&&di===i}">${d[0]?L(`${d[0]} for ${yen(d[1])}`,`${yen(d[1])}で${d[0]}回`):L("None","なし")}</button>`).join("")}<button type="button" class="chip" data-deal="other" aria-pressed="${dc}">${L("Other","その他")}</button></div>
-     ${dc?`<div class="fields"><label class="f">${L("Plays","回数")}<input type="number" id="l-dealplays" inputmode="numeric" min="0" step="1" value="${l.dealPlays}"></label><label class="f">${L("Price (¥)","料金（円）")}<input type="number" id="l-dealprice" inputmode="numeric" min="0" step="100" value="${l.dealPrice}"></label></div>`:""}</div>
-   </div>
-   <details class="fold"><summary>${L("Machine details (optional, you can add them when you save)","台の詳細（任意・保存時にも入力できます）")}</summary><div class="fields">
-    <label class="f">${L("Arcade","お店")}<input type="text" id="l-arcade" list="arcades" value="${esc(l.arcade)}" placeholder="${L("e.g. GiGO Akihabara","例：GiGO 秋葉原")}"></label>
-    <label class="f">${L("Machine type","台の種類")}<select id="l-machine">${MACHINES.map(m=>`<option value="${m[0]}" ${l.machine===m[0]?"selected":""}>${L(m[1],m[2])}</option>`).join("")}</select></label>
-    <label class="f full">${L("Prize you are going for","狙っている景品")}<input type="text" id="l-prize" value="${esc(l.prize)}"></label>
-    <label class="f full">${L("Walk-away limit (¥)","やめる上限（円）")}<input type="number" id="l-limit" inputmode="numeric" min="0" step="100" value="${l.limit}"></label>
-   </div></details><datalist id="arcades">${arcades.map(a=>`<option value="${esc(a)}">`).join("")}</datalist>
-   <p class="sub">${L("One tap is one play. Your count stays here if you close the app.","1タップで1回。アプリを閉じてもカウントは残ります。")}</p>`;
+   <p class="sub">${L("One tap is one play. Your count stays here if you close the app.","1タップで1回。アプリを閉じてもカウントは残ります。")}</p><datalist id="arcades">${[...new Set(S.plays.map(p=>(p.arcade||"").trim()).filter(Boolean))].map(a=>`<option value="${esc(a)}">`).join("")}</datalist>`;
   updatePlay();
+}
+function openSetup(){
+  const l=S.live,arcades=[...new Set(sorted().map(p=>(p.arcade||"").trim()).filter(Boolean))].slice(0,4);
+  const pc=l.pc||!PRICES.includes(l.price),di=DEALS.findIndex(d=>d[0]===l.dealPlays&&d[1]===l.dealPrice),dc=l.dc||di<0,pl=players();
+  openSheet(`<h2>${l.plays>0?L("This machine","この台"):L("New play","新しいプレイ")}</h2>
+   <p class="sub">${L("Machines differ, so set this one up. Only the price and deal change the count; the rest you can also fill in when you save.","台ごとに違うので、この台の設定を。カウントに関わるのは料金とまとめ買いだけ。ほかは保存時にも入力できます。")}</p>
+   <div class="optrow"><div class="lab">${L("Machine type","台の種類")}</div><div class="chips">${MACHINES.map(m=>`<button type="button" class="chip" data-mach="${m[0]}" aria-pressed="${l.machine===m[0]}">${L(m[1],m[2])}</button>`).join("")}</div></div>
+   <div class="optrow"><div class="lab">${L("Price per play","1回の料金")}</div><div class="chips">${PRICES.map(v=>`<button type="button" class="chip" data-price="${v}" aria-pressed="${!pc&&l.price===v}">${yen(v)}</button>`).join("")}<button type="button" class="chip" data-price="other" aria-pressed="${pc}">${L("Other","その他")}</button></div>
+    ${pc?`<label class="f">${L("Price per play (¥)","1回の料金（円）")}<input type="number" id="l-price" inputmode="numeric" min="0" step="10" value="${l.price}"></label>`:""}</div>
+   <div class="optrow"><div class="lab">${L("Deal on this machine","この台のまとめ買い")}</div><div class="chips">${DEALS.map((d,i)=>`<button type="button" class="chip" data-deal="${i}" aria-pressed="${!dc&&di===i}">${d[0]?L(`${d[0]} for ${yen(d[1])}`,`${yen(d[1])}で${d[0]}回`):L("None","なし")}</button>`).join("")}<button type="button" class="chip" data-deal="other" aria-pressed="${dc}">${L("Other","その他")}</button></div>
+    ${dc?`<div class="fields"><label class="f">${L("Plays","回数")}<input type="number" id="l-dealplays" inputmode="numeric" min="0" step="1" value="${l.dealPlays}"></label><label class="f">${L("Price (¥)","料金（円）")}<input type="number" id="l-dealprice" inputmode="numeric" min="0" step="100" value="${l.dealPrice}"></label></div>`:""}</div>
+   <label class="f">${L("Prize you are going for","狙っている景品")}<input type="text" id="l-prize" value="${esc(l.prize)}"></label>
+   <div class="optrow"><label class="f">${L("Arcade","お店")}<input type="text" id="l-arcade" value="${esc(l.arcade)}" placeholder="${L("e.g. GiGO Akihabara","例：GiGO 秋葉原")}"></label>
+    ${arcades.length?`<div class="chips">${arcades.map(a=>`<button type="button" class="chip" data-arc="${esc(a)}" aria-pressed="${l.arcade===a}">${esc(a)}</button>`).join("")}</div>`:""}</div>
+   <label class="f">${L("Walk-away limit (¥)","やめる上限（円）")}<input type="number" id="l-limit" inputmode="numeric" min="0" step="100" value="${l.limit}"></label>
+   <div class="optrow"><div class="lab">${L("Who plays first?","最初にプレイするのは？")}</div><div class="chips">${pl.map(id=>`<button type="button" class="chip" data-player="${esc(id)}" aria-pressed="${l.player===id}">${esc(who(id))}</button>`).join("")}</div></div>
+   <button type="button" class="btn gold xl" id="s-start">${l.plays>0?L("Done","完了"):L("Start","スタート")}</button>`);
 }
 function updatePlay(pop){
   const l=S.live,c=$("l-count");if(!c)return;
@@ -539,7 +549,7 @@ async function saveForm(){
       const up=await sb.storage.from("photos").upload(path,await shrink(f),{contentType:"image/jpeg"});if(up.error)throw up.error;
       rec.photoPath=path;if(old)sb.storage.from("photos").remove([old]).catch(()=>{})}
     await putPlay(rec);
-    if(fromLive){const o=S.live;S.live=Object.assign(newLive(),{arcade:rec.arcade,price:o.price,pc:o.pc,dc:o.dc,dealPlays:o.dealPlays,dealPrice:o.dealPrice});renderPlay()}
+    if(fromLive){const o=S.live;S.live=Object.assign(newLive(),{arcade:rec.arcade,machine:o.machine,price:o.price,pc:o.pc,dc:o.dc,dealPlays:o.dealPlays,dealPrice:o.dealPrice,limit:o.limit,player:o.player,ready:false});renderPlay()}
     closeSheet();toast(rec.won?L("Saved. Nice catch!","保存しました。ナイスゲット！"):L("Saved.","保存しました。"));
     if(isNew&&fromLive){S.cal.sel=rec.date;showTab(rec.won?"prizes":"home")}
   }catch(e){btn.disabled=false;btn.textContent=L("Save","保存");toast(L("Could not save: ","保存できませんでした：")+(e&&e.message||e))}
@@ -587,12 +597,12 @@ async function patchPlay(id,patch){
 document.addEventListener("click",async e=>{
   const t=e.target.closest("button,a");if(!t)return;const d=t.dataset;
   if(d.lang){S.lang=d.lang;try{localStorage.setItem("cc.lang",S.lang)}catch(x){}renderAll();renderAuth();return}
-  if(d.tab){showTab(d.tab);return}
+  if(d.tab){showTab(d.tab);if(d.tab==="play"&&!S.live.ready&&!S.live.plays)openSetup();return}
   if("close" in d){closeSheet();return}
   if(d.act==="budget"){openBudget();return}
   if(d.act==="account"){openAccount();return}
   if(d.pw){const i=$(d.pw),show=i.type==="password";i.type=show?"text":"password";t.setAttribute("aria-pressed",show);t.textContent=show?L("Hide","隠す"):L("Show","表示");return}
-  if(d.player){S.live.player=d.player;renderPlay();return}
+  if(d.player){S.live.player=d.player;const inSheet=!!t.closest("#sheet");renderPlay();if(inSheet)openSetup();return}
   if(d.got){document.querySelectorAll("#f-got [data-got]").forEach(b=>b.setAttribute("aria-pressed",b===t));return}
   if(d.auth){authAction(d.auth,t);return}
   if(d.act==="add"){openForm({won:true,machine:"two",cat:"plush",date:S.cal.sel&&S.tab==="calendar"?S.cal.sel:today()},false);return}
@@ -602,8 +612,12 @@ document.addEventListener("click",async e=>{
   if(d.filter){S.filter=d.filter;renderPrizes();return}
   if(d.cal){const n=new Date(S.cal.y,S.cal.m+Number(d.cal),1);S.cal.y=n.getFullYear();S.cal.m=n.getMonth();renderCalendar();return}
   if(d.day){S.cal.sel=d.day;renderCalendar();return}
-  if(d.price){const l=S.live;if(d.price==="other")l.pc=true;else{l.pc=false;l.price=Number(d.price)}renderPlay();return}
-  if(d.deal){const l=S.live;if(d.deal==="other")l.dc=true;else{const v=[[0,0],[3,500],[6,500]][Number(d.deal)];l.dc=false;l.dealPlays=v[0];l.dealPrice=v[1]}renderPlay();return}
+  if(d.price){const l=S.live;if(d.price==="other")l.pc=true;else{l.pc=false;l.price=Number(d.price)}renderPlay();openSetup();return}
+  if(d.deal){const l=S.live;if(d.deal==="other")l.dc=true;else{const v=DEALS[Number(d.deal)];l.dc=false;l.dealPlays=v[0];l.dealPrice=v[1]}renderPlay();openSetup();return}
+  if(d.mach){S.live.machine=d.mach;renderPlay();openSetup();return}
+  if(d.arc){S.live.arcade=d.arc;renderPlay();openSetup();return}
+  if(d.act==="setup"){openSetup();return}
+  if(t.id==="s-start"){S.live.ready=true;saveLive();closeSheet();renderPlay();return}
   if(d.tag){t.setAttribute("aria-pressed",t.getAttribute("aria-pressed")!=="true");return}
   if(d.posted){const p=S.plays.find(x=>x.id===d.posted);if(p&&await patchPlay(p.id,{posted:!p.posted})){closeSheet();toast(L("Updated.","更新しました。"))}return}
   if(d.del){if(d.armed){const p=S.plays.find(x=>x.id===d.del);try{const r=await sb.from("plays").delete().eq("id",d.del);if(r.error)throw r.error;S.plays=S.plays.filter(x=>x.id!==d.del);renderData();
@@ -613,7 +627,7 @@ document.addEventListener("click",async e=>{
     case "l-tap":tap(1,num(S.live.price));break;
     case "l-deal":tap(num(S.live.dealPlays),num(S.live.dealPrice));break;
     case "l-undo":{const h=S.live.hist&&S.live.hist.pop();if(h){S.live.plays-=h[0];S.live.spent-=h[1];const b=S.live.by&&S.live.by[h[2]];if(b){b[0]-=h[0];b[1]-=h[1]}updatePlay()}break}
-    case "l-reset":if(t.dataset.armed2){const a=S.live.arcade;S.live=newLive();S.live.arcade=a;renderPlay()}else{t.dataset.armed2="1";t.textContent=L("Tap again to clear","もう一度で消去")}break;
+    case "l-reset":if(t.dataset.armed2){Object.assign(S.live,{plays:0,spent:0,by:{},hist:[]});renderPlay()}else{t.dataset.armed2="1";t.textContent=L("Tap again to clear","もう一度で消去")}break;
     case "l-won":case "l-lost":{const l=S.live;openForm({won:t.id==="l-won",prize:l.prize,arcade:l.arcade,machine:l.machine,cat:"plush",plays:l.plays,spent:l.spent,date:today(),gotBy:l.player,player:l.player,taps:Object.fromEntries(Object.entries(l.by||{}).filter(e=>e[1][0]>0).map(e=>[e[0],e[1][0]])),spentBy:Object.fromEntries(Object.entries(l.by||{}).filter(e=>e[1][1]>0).map(e=>[e[0],e[1][1]]))},true);break}
     case "f-won":case "f-lost":$("f-won").setAttribute("aria-pressed",t.id==="f-won");$("f-lost").setAttribute("aria-pressed",t.id==="f-lost");$("f-gotlab").textContent=t.id==="f-won"?L("Who got it?","だれがゲット？"):L("Who played?","だれがプレイ？");break;
     case "f-save":saveForm();break;
@@ -626,7 +640,7 @@ document.addEventListener("click",async e=>{
 });
 document.addEventListener("input",e=>{
   const m={"l-arcade":"arcade","l-prize":"prize","l-machine":"machine"}[e.target.id];
-  if(m){S.live[m]=e.target.value;saveLive()}
+  if(m){S.live[m]=e.target.value;saveLive();const b=document.querySelector(".setup-sum b");if(b)b.textContent=[S.live.arcade,nameOf(MACHINES,S.live.machine),S.live.prize].filter(Boolean).join(" · ")}
   else if(e.target.id==="l-price"){S.live.price=num(e.target.value);updatePlay()}
   else if(e.target.id==="l-limit"){S.live.limit=num(e.target.value);updatePlay()}
   else if(e.target.id==="l-dealplays"){S.live.dealPlays=Math.round(num(e.target.value));updatePlay()}
