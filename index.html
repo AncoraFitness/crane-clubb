@@ -276,6 +276,14 @@ nav{align-items:end}
 .pcard{flex-direction:column;background:var(--felt-2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .pcard .prize{border:0;border-radius:0;flex:1}
 .postbtn{margin:0 10px 10px;border-color:var(--gold);color:var(--gold)}
+.face{width:100%;height:100%;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-weight:700}
+.face img{width:100%;height:100%;object-fit:cover}
+.acct{padding:0;width:40px;height:40px;overflow:hidden}
+.face.lg{width:44px;height:44px;border:2px solid var(--gold);background:var(--felt);color:var(--cream);font-size:18px}
+.face.lg+.face.lg{margin-left:-12px}
+.face.xl{width:72px;height:72px;flex:none;border:2px solid var(--gold);background:var(--felt);color:var(--cream);font-size:28px}
+.team{display:inline-flex;align-items:center;gap:10px;margin-top:12px;padding:4px 14px 4px 4px;border:0;border-radius:99px;background:rgba(0,0,0,.22);color:var(--cream);font-size:15px;font-weight:700}
+.photo-pick{align-items:center}
 </style>
 </head>
 <body>
@@ -302,7 +310,7 @@ nav{align-items:end}
 "use strict";
 /* ---------- state ---------- */
 const now=new Date();
-const S={lang:"en",tab:"home",plays:[],budget:10000,loaded:false,loadFailed:false,live:null,names:{},members:{},wish:[],arcx:[],pview:"log",me:null,filter:"all",
+const S={lang:"en",tab:"home",plays:[],budget:10000,loaded:false,loadFailed:false,live:null,names:{},members:{},wish:[],arcx:[],avatars:{},pview:"log",me:null,filter:"all",
   cal:{y:now.getFullYear(),m:now.getMonth(),sel:null}};
 let sb=null,session=null,igFile=null;
 const CFG=window.CC_CONFIG||{};
@@ -374,6 +382,8 @@ const PHRASES=[
 /* ---------- helpers ---------- */
 let toastT;
 function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
+function avatarSrc(id){const p=S.avatars[id];return p&&sb?sb.storage.from("photos").getPublicUrl(p).data.publicUrl:""}
+function face(id,cls){const src=avatarSrc(id),n=id===S.me?myName():(S.members[id]||"");return `<span class="face ${cls||""}">${src?`<img src="${esc(src)}" alt="">`:esc((n||"?").slice(0,1).toUpperCase())}</span>`}
 function who(id){if(!id)return "";if(id===S.me)return L("Me","わたし");return S.members[id]||S.names[id]||L("Partner","パートナー")}
 function others(){return Object.keys(S.members).filter(i=>i!==S.me)}
 function players(){const ids=[S.me||"p1",...others()];if(ids.length<2)ids.push("p2");return ids}
@@ -398,7 +408,7 @@ function renderChrome(){
   document.documentElement.lang=S.lang;
   $("hd").innerHTML=`${LOGO}<div class="wm">${L("CRANE CLUBB","クレーンクラブ")}<a href="https://www.instagram.com/crane_clubb/" target="_blank" rel="noopener">@crane_clubb</a></div>
    ${session?"":LANG()}
-   ${session?`<button type="button" class="acct" data-act="account" aria-label="${L("Account","アカウント")}">${esc((myName()||"?").slice(0,1).toUpperCase())}</button>`:""}`;
+   ${session?`<button type="button" class="acct" data-act="account" aria-label="${L("Account","アカウント")}">${face(S.me)}</button>`:""}`;
   $("nav").innerHTML=TABS.map(t=>`<button type="button" data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${t[3]}</svg>${L(t[1],t[2])}</button>`).join("");
   const b=$("banner");
   if(S.loadFailed){b.hidden=false;b.textContent=L("Saved plays could not be loaded. Check your connection and reopen the app.","保存データを読み込めませんでした。通信を確認して開き直してください。")}
@@ -446,6 +456,8 @@ function renderHome(){
     ${show.length?`<div class="pile">${show.map((p,n)=>{const src=photoSrc(p);return `<button type="button" class="cap c${n%3}" style="--r:${[-8,6,-3,9,-6,4,-10,7][n]}deg" data-open="${esc(p.id)}" aria-label="${esc(title(p))}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:`<span>${EMO[p.cat]||"⭐"}</span>`}</button>`}).join("")}</div>
      <div class="shelf"><b>${wins.length}</b> ${L(wins.length===1?"prize caught together":"prizes caught together","個、ふたりでゲット！")}</div>${wins.length>show.length?`<button type="button" class="link" data-tab="prizes">${L("See them all","すべて見る")}</button>`:""}`
     :`<div class="shelf">${L("Your machine is empty. Go catch the first one!","まだ空っぽ。最初のひとつを取りに行こう！")}</div>`}</div>`;
+  {const ids=[S.me,...Object.keys(S.members).filter(x=>x!==S.me)].filter(Boolean).slice(0,2),nm=ids.map(id=>id===S.me?myName():S.members[id]).filter(Boolean);
+   h=h.replace(/<\/div>$/,`<button type="button" class="team" data-act="account">${ids.map(id=>face(id,"lg")).join("")}<span>${esc(nm.join(" & "))}</span></button></div>`)}
   const coins=S.budget>0?Math.max(0,Math.min(10,Math.ceil(left/S.budget*10))):0;
   h+=`<div class="card"><div class="row sp"><div class="lab">${L("Coins left this month","今月のコイン")}</div><button type="button" class="btn sm ghost" data-act="budget">${L("Edit","変更")}</button></div>
     <div class="coins" role="img" aria-label="${L(coins+" of 10 coins left","コイン 残り"+coins+"/10")}">${Array.from({length:10},(_,n)=>`<i class="${n<coins?"on":""}"></i>`).join("")}</div>
@@ -626,6 +638,15 @@ function openForm(p,fromLive){
    </div></details>
    <div class="row"><button type="button" class="btn grow" data-close>${L("Cancel","キャンセル")}</button><button type="button" class="btn gold grow" id="f-save">${L("Save","保存")}</button></div>`);
 }
+document.addEventListener("change",async e=>{
+  const f=e.target.id==="ac-photo"&&e.target.files&&e.target.files[0];if(!f||!S.me)return;
+  toast(L("Adding photo…","写真を追加中…"));
+  try{const path="avatar-"+S.me+"-"+Date.now().toString(36)+".jpg",old=S.avatars[S.me];
+    const up=await sb.storage.from("photos").upload(path,await shrink(f),{contentType:"image/jpeg"});if(up.error)throw up.error;
+    S.avatars={...S.avatars,[S.me]:path};await setRow("avatars",S.avatars);if(old)sb.storage.from("photos").remove([old]).catch(()=>{});
+    renderChrome();renderHome();if($("ac-name")){const n=$("ac-name").value;openAccount();$("ac-name").value=n}toast(L("Photo added.","写真を追加しました。"))}
+  catch(x){toast(L("Could not add the photo: ","写真を追加できませんでした：")+(x&&x.message||x))}
+});
 document.addEventListener("change",async e=>{
   const t=e.target,id=t.dataset&&t.dataset.pic,f=id&&t.files&&t.files[0];if(!f)return;
   const p=S.plays.find(x=>x.id===id);if(!p)return;const lab=t.closest("label");lab.classList.add("busy");toast(L("Adding photo…","写真を追加中…"));
@@ -851,10 +872,10 @@ function renderAuth(){
 async function authAction(kind,btn){
   if(kind==="mode"){authMode=authMode==="up"?"in":"up";authMsg="";renderAuth();return}
   if(kind==="out"){closeSheet();await sb.auth.signOut();return}
-  if(kind==="save"){const name=$("ac-name").value.trim(),pw=$("ac-pass").value,upd={};if(name)upd.data={name};if(pw)upd.password=pw;
+  if(kind==="save"){const name=$("ac-name").value.trim(),pw=$("ac-pass").value,upd={},em=$("ac-email")?$("ac-email").value.trim():"",newEm=em&&session&&em!==session.user.email;if(name)upd.data={name};if(pw)upd.password=pw;if(newEm)upd.email=em;
     if(pw&&pw.length<8){toast(L("Use at least 8 characters.","8文字以上にしてください。"));return}
     const r=await sb.auth.updateUser(upd);if(r.error){toast(r.error.message);return}
-    if(r.data&&r.data.user&&session)session.user=r.data.user;closeSheet();queueReload();renderChrome();toast(L("Saved.","保存しました。"));return}
+    if(r.data&&r.data.user&&session)session.user=r.data.user;closeSheet();queueReload();renderChrome();toast(newEm?L("Saved. Check your new email for a link to confirm the change.","保存しました。新しいメールに届く確認リンクを開いてください。"):L("Saved.","保存しました。"));return}
   const email=($("a-email").value||"").trim(),pass=$("a-pass")?$("a-pass").value:"";
   const say=m=>{authMsg=m;const e=$("a-msg");if(e)e.textContent=m};
   if(!email){say(L("Enter your email.","メールアドレスを入れてください。"));return}
@@ -869,9 +890,11 @@ async function authAction(kind,btn){
   }else{const r=await sb.auth.signInWithPassword({email,password:pass});btn.disabled=false;if(r.error)say(r.error.message==="Invalid login credentials"?L("Wrong email or password.","メールアドレスかパスワードが違います。"):r.error.message)}
 }
 function openAccount(recover){
-  openSheet(`<h2>${recover?L("Set a new password","新しいパスワードを設定"):L("Account","アカウント")}</h2><p class="sub">${esc(session&&session.user.email||"")}</p>
+  openSheet(`<h2>${recover?L("Set a new password","新しいパスワードを設定"):L("Account settings","アカウント設定")}</h2>
    ${recover?"":`<div class="optrow"><div class="lab">${L("Language","言語")}</div>${LANG()}</div>`}
+   ${recover?"":`<div class="photo-pick">${face(S.me,"xl")}<label class="btn grow">${avatarSrc(S.me)?L("Change your photo","写真を変更"):L("Add your photo","自分の写真を追加")}<input type="file" accept="image/*" class="vh" id="ac-photo"></label></div>`}
    <label class="f">${L("Your name","名前")}<input type="text" id="ac-name" value="${esc(myName())}"></label>
+   ${recover?"":`<label class="f">${L("Email","メールアドレス")}<input type="email" id="ac-email" autocomplete="email" value="${esc(session&&session.user.email||"")}"></label>`}
    <label class="f">${L("New password (leave empty to keep)","新しいパスワード（変えない場合は空欄）")}<span class="pw"><input type="password" id="ac-pass" autocomplete="new-password"><button type="button" class="btn sm" data-pw="ac-pass" aria-pressed="false">${L("Show","表示")}</button></span></label>
    <div class="row"><button type="button" class="btn grow" data-close>${L("Close","閉じる")}</button><button type="button" class="btn gold grow" data-auth="save">${L("Save","保存")}</button></div>
    ${recover?"":`<button type="button" class="btn" data-act="arcades">${L("Manage arcades","お店を管理")}</button>`}
@@ -889,7 +912,7 @@ async function reload(){
     S.plays=(a.data||[]).map(r=>({...r.data,id:r.id}));S.loaded=true;S.loadFailed=false;
     S.names={};for(const p of [...S.plays].sort((x,y)=>(x.createdAt||0)-(y.createdAt||0)))if(p.by&&p.byName)S.names[p.by]=p.byName;
     const rows=b.data||[],main=rows.find(r=>r.id==="main"),mem=rows.find(r=>r.id==="members");
-    if(!b.error){const w=rows.find(r=>r.id==="wishlist"),ar=rows.find(r=>r.id==="arcades");S.wish=(w&&w.data&&w.data.items)||[];S.arcx=(ar&&ar.data&&ar.data.list)||[]}
+    if(!b.error){const w=rows.find(r=>r.id==="wishlist"),ar=rows.find(r=>r.id==="arcades");const av=rows.find(r=>r.id==="avatars");S.avatars=(av&&av.data)||{};S.wish=(w&&w.data&&w.data.items)||[];S.arcx=(ar&&ar.data&&ar.data.list)||[]}
     if(main&&main.data){const v=Number(main.data.monthlyBudget);if(isFinite(v))S.budget=v}
     if(!b.error){S.members=(mem&&mem.data)||{};
       if(S.me&&myName()&&S.members[S.me]!==myName()){S.members={...S.members,[S.me]:myName()};sb.from("settings").upsert({id:"members",data:S.members}).then(()=>{})}}
