@@ -245,6 +245,18 @@ details.more-stats[open] summary::after{content:"▴"}
 .teamkey{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .teamkey span{display:inline-flex;align-items:center;gap:6px}.teamkey b{color:var(--cream)}
 .teamkey i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.machine{position:relative;border:2px solid var(--gold);border-radius:24px;background:radial-gradient(120% 90% at 50% 0,#1F6A4E,#0F3A2C 70%);padding:0 12px 16px;text-align:center;overflow:hidden;box-shadow:inset 0 0 0 5px rgba(0,0,0,.18)}
+.machine .claw{display:block;margin:0 auto;width:60px;height:90px;transform-origin:50% 0;animation:sway 3s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@media (prefers-reduced-motion:reduce){.machine .claw{animation:none}}
+.pile{display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:4px 6px;margin-top:2px}
+.cap{width:72px;height:72px;border-radius:50%;border:3px solid var(--gold);padding:0;overflow:hidden;display:grid;place-items:center;font-size:32px;line-height:1;transform:rotate(var(--r));cursor:pointer;background:linear-gradient(#F4EDD8 50%,#E8B84A 50%)}
+.cap.c1{background:linear-gradient(#F4EDD8 50%,#3FBF8A 50%)}.cap.c2{background:linear-gradient(#E8B84A 50%,#F4EDD8 50%)}
+.cap img{width:100%;height:100%;object-fit:cover}.cap:active{transform:rotate(var(--r)) scale(.94)}
+.shelf{margin-top:12px;font-size:17px;color:var(--cream)}.shelf b{font-family:var(--disp);color:var(--gold);font-size:26px;margin-right:2px}
+.coins{display:flex;gap:6px;margin-top:12px}
+.coins i{flex:1;aspect-ratio:1;max-width:34px;border-radius:50%;border:2px solid var(--line);background:var(--felt)}
+.coins i.on{border-color:#B98A1F;background:radial-gradient(circle at 35% 30%,#F8DB8A,#E8B84A 60%,#C99528)}
 </style>
 </head>
 <body>
@@ -258,6 +270,7 @@ details.more-stats[open] summary::after{content:"▴"}
     <section class="view" id="v-prizes" hidden></section>
     <section class="view" id="v-calendar" hidden></section>
     <section class="view" id="v-tips" hidden></section>
+    <section class="view" id="v-stats" hidden></section>
   </main>
   <nav id="nav" aria-label="Sections"></nav>
 </div>
@@ -376,10 +389,11 @@ let wake=null;
 async function awake(on){try{if(on&&!wake&&navigator.wakeLock&&!document.hidden){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null})}else if(!on&&wake){await wake.release();wake=null}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.tab==="play")awake(true)});
 function showTab(t,fromHash){
-  if(!TABS.some(x=>x[0]===t))t="home";
+  if(!TABS.some(x=>x[0]===t)&&t!=="stats")t="home";
+  $("v-stats").hidden=t!=="stats";
   S.tab=t;
   for(const x of TABS)$("v-"+x[0]).hidden=x[0]!==t;
-  document.querySelectorAll("#nav button").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  document.querySelectorAll("#nav button").forEach(b=>b.dataset.tab===(t==="stats"?"home":t)?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   if(!fromHash){try{if(location.hash!=="#"+t)location.hash=t}catch(e){}}
   if(t==="home")renderHome();
   awake(t==="play");
@@ -396,59 +410,61 @@ function itemRow(p){
    <span class="txt"><b>${esc(title(p))}</b><span>${esc(fd(p.date))} · ${esc(p.arcade||nameOf(MACHINES,p.machine))} · ${num(p.plays)}${L(" plays","回")} · ${yen(p.spent)}</span></span>
    <span class="pill ${p.won?"win":"lost"}">${p.won?L("Got it","ゲット"):L("Missed","残念")}</span></button>`;
 }
+const EMO={plush:"🧸",figure:"🤖",snack:"🍫",mascot:"🔑",goods:"🎁",other:"⭐"};
+const CLAW='<svg class="claw" viewBox="0 0 64 96" aria-hidden="true"><path d="M32 0v40" stroke="#E8B84A" stroke-width="4"/><rect x="20" y="36" width="24" height="14" rx="5" fill="#E8B84A"/><path d="M24 48C8 56 8 74 20 88M40 48c16 8 16 26 4 40" fill="none" stroke="#E8B84A" stroke-width="6" stroke-linecap="round"/></svg>';
 function renderHome(){
+  renderStats();
   const v=$("v-home"),all=S.plays,mk=today().slice(0,7);
+  const month=agg(all.filter(p=>(p.date||"").startsWith(mk)));
+  const left=S.budget-month.spent,over=left<0;
+  let h="";
+  const lv=S.live;
+  h=(lv&&lv.plays>0?`<div class="card cta"><div class="txt"><div class="lab">${L("Play in progress","プレイ中")}</div><b>${L(lv.plays+(lv.plays===1?" play":" plays"),lv.plays+"回")} · ${yen(lv.spent)}</b></div><button type="button" class="btn gold" data-tab="play">${L("Continue","続ける")}</button></div>`
+    :`<button type="button" class="btn gold xl" data-tab="play">${L("Start a play","プレイを始める")}</button>`);
+  if(!S.loaded){h+=`<div class="card empty">${L("Loading your plays…","読み込み中…")}</div>`;v.innerHTML=h;return}
+  const wins=sorted().filter(p=>p.won),show=wins.slice(0,8),queue=wins.filter(p=>!p.posted);
+  h+=`<div class="machine">${CLAW}
+    ${show.length?`<div class="pile">${show.map((p,n)=>{const src=photoSrc(p);return `<button type="button" class="cap c${n%3}" style="--r:${[-8,6,-3,9,-6,4,-10,7][n]}deg" data-open="${esc(p.id)}" aria-label="${esc(title(p))}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:`<span>${EMO[p.cat]||"⭐"}</span>`}</button>`}).join("")}</div>
+     <div class="shelf"><b>${wins.length}</b> ${L(wins.length===1?"prize caught together":"prizes caught together","個、ふたりでゲット！")}</div>${wins.length>show.length?`<button type="button" class="link" data-tab="prizes">${L("See them all","すべて見る")}</button>`:""}`
+    :`<div class="shelf">${L("Your machine is empty. Go catch the first one!","まだ空っぽ。最初のひとつを取りに行こう！")}</div>`}</div>`;
+  const coins=S.budget>0?Math.max(0,Math.min(10,Math.ceil(left/S.budget*10))):0;
+  h+=`<div class="card"><div class="row sp"><div class="lab">${L("Coins left this month","今月のコイン")}</div><button type="button" class="btn sm ghost" data-act="budget">${L("Edit","変更")}</button></div>
+    <div class="coins" role="img" aria-label="${L(coins+" of 10 coins left","コイン 残り"+coins+"/10")}">${Array.from({length:10},(_,n)=>`<i class="${n<coins?"on":""}"></i>`).join("")}</div>
+    <div class="sub" style="margin-top:10px">${over?`<span class="warn">! ${L("Over budget by ","予算オーバー：")}${yen(-left)}</span>`:`<b style="color:var(--cream);font-size:18px">${yen(left)}</b> ${L("left to play with","まだ遊べる")}`}</div></div>`;
+  h+=`<div class="card"><a class="ig" href="https://www.instagram.com/crane_clubb/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".8" fill="#E8B84A"/></svg><span class="txt"><b>${L("Our Instagram","ふたりのインスタ")}</b><span class="sub">@crane_clubb</span></span><span class="btn sm gold">${L("Open","開く")}</span></a>
+    ${queue.length?`<button type="button" class="item" style="margin-top:10px" data-act="unposted"><span class="txt"><b>${L(queue.length+(queue.length===1?" prize":" prizes")+" not posted yet","未投稿の景品が"+queue.length+"個")}</b></span><span class="pill win">${L("See","見る")}</span></button>`:""}</div>`;
+  h+=`<div class="row"><button type="button" class="btn grow" data-tab="stats">${L("See the numbers","数字を見る")}</button>${all.length?"":`<button type="button" class="btn grow" data-act="add">${L("Log a past play","過去の記録を追加")}</button>`}</div>`;
+  v.innerHTML=h;
+}
+function renderStats(){
+  const v=$("v-stats"),all=S.plays,mk=today().slice(0,7);
   const month=agg(all.filter(p=>(p.date||"").startsWith(mk))),tot=agg(all);
   const left=S.budget-month.spent,over=left<0,pct=S.budget>0?Math.min(100,month.spent/S.budget*100):0;
-  let h=`<div class="card"><div class="row sp"><div class="lab">${L("This month's budget","今月の予算")}</div><button type="button" class="btn sm ghost" data-act="budget">${L("Edit","変更")}</button></div>
+  let h=`<div class="row sp"><h2>${L("Numbers","数字")}</h2><button type="button" class="btn sm" data-tab="home">${L("Back","戻る")}</button></div>`+`<div class="card"><div class="row sp"><div class="lab">${L("This month's budget","今月の予算")}</div><button type="button" class="btn sm ghost" data-act="budget">${L("Edit","変更")}</button></div>
    <div class="big">${yen(Math.abs(left))} <small>${over?L("over your "+yen(S.budget)+" budget",yen(S.budget)+" の予算オーバー"):L("left of "+yen(S.budget),"残り / "+yen(S.budget))}</small></div>
    <div class="meter ${over?"over":""}"><i style="width:${pct}%"></i></div>
    <div class="sub" style="margin-top:8px">${over?`<span class="warn">! ${L("Over budget.","予算オーバー。")}</span> `:""}${L(`${yen(month.spent)} spent on ${month.plays} ${month.plays===1?"play":"plays"}, ${month.wins} ${month.wins===1?"prize":"prizes"}`,`${month.plays}回プレイで${yen(month.spent)}、景品${month.wins}個`)}</div></div>`;
-  const lv=S.live;
-  h=(lv&&lv.plays>0?`<div class="card cta"><div class="txt"><div class="lab">${L("Play in progress","プレイ中")}</div><b>${L(lv.plays+(lv.plays===1?" play":" plays"),lv.plays+"回")} · ${yen(lv.spent)}</b></div><button type="button" class="btn gold" data-tab="play">${L("Continue","続ける")}</button></div>`
-    :`<button type="button" class="btn gold xl" data-tab="play">${L("Start a play","プレイを始める")}</button>`)+h;
-  if(!S.loaded){h+=`<div class="card empty">${L("Loading your plays…","読み込み中…")}</div>`;v.innerHTML=h;return}
-  if(!all.length){
-    h+=`<div class="card"><h2>${L("No plays logged yet","まだ記録がありません")}</h2><p class="sub" style="margin-top:6px">${L("At the machine, open Play and tap the gold coin once per try. When you finish, save what happened and add a photo. Your stats and calendar fill in from there.","台の前で「プレイ」を開いて、1回ごとに金のコインをタップ。終わったら結果と写真を保存。統計とカレンダーが自動で増えていきます。")}</p>
-     <div class="row" style="margin-top:12px"><button type="button" class="btn grow" data-act="add">${L("Log a past play","過去の記録を追加")}</button></div></div>`;
-    v.innerHTML=h;return;
-  }
+  if(!all.length){h+=`<p class="empty">${L("Numbers show up after your first play.","最初のプレイのあとに表示されます。")}</p>`;v.innerHTML=h;return}
   h+=`<div class="tiles">
    <div class="card"><div class="lab">${L("Prizes won","ゲット数")}</div><b>${tot.wins}</b></div>
    <div class="card"><div class="lab">${L("Win rate","成功率")}</div><b>${tot.n?Math.round(tot.wins/tot.n*100):0}%</b></div>
    <div class="card"><div class="lab">${L("Cost per prize","1個あたり")}</div><b>${tot.wins?yen(tot.spent/tot.wins):"–"}</b></div>
    <div class="card"><div class="lab">${L("Plays per prize","1個あたり回数")}</div><b>${tot.wins?(tot.plays/tot.wins).toFixed(1):"–"}</b></div></div>`;
-  let more=`<p class="sub">${L(`All time: ${yen(tot.spent)} over ${tot.n} ${tot.n===1?"machine":"machines"}. Cost per prize counts the misses too.`,`通算：${tot.n}台で${yen(tot.spent)}。1個あたりには失敗した分も含みます。`)}${tot.value?" "+L(`Your prizes are worth about ${yen(tot.value)}.`,`景品の価値は約${yen(tot.value)}。`):""}</p>`;
-
-  const queue=sorted().filter(p=>p.won&&!p.posted);
-  // scoreboard
-  const sc={};const cell=id=>sc[id]||(sc[id]={wins:0,plays:0,spent:0});
-  for(const p of all){const sh=share(p);if(sh.got)cell(sh.got).wins++;for(const k in sh.taps)if(k)cell(k).plays+=sh.taps[k];for(const k in sh.spent)if(k)cell(k).spent+=sh.spent[k]}
-  const byWho=Object.entries(sc);
-  if(byWho.length){
-    const ids=players().filter(id=>sc[id]).concat(Object.keys(sc).filter(id=>!players().includes(id))),tp=Math.max(1,ids.reduce((n,id)=>n+sc[id].plays,0)),col=["var(--gold)","var(--jade)","#F4EDD8","#9BE8C6"];
-    h+=`<div class="card"><h2>${L("Together","ふたりで")}</h2>
-     <div class="big" style="margin-top:4px">${tot.wins} <small>${L(tot.wins===1?"prize won as a team":"prizes won as a team","個をチームでゲット")}</small></div>
-     <p class="sub" style="margin-top:8px">${L("Total plays: ","合計プレイ：")}<b style="color:var(--cream)">${tot.plays}</b> · ${L("Total spent: ","合計金額：")}<b style="color:var(--cream)">${yen(tot.spent)}</b></p></div>`;}
-
-  h+=`<details class="more-stats" data-k="recentOpen" ${S.recentOpen?"open":""}><summary class="btn">${L("Previous prizes and plays","これまでの景品とプレイ")}</summary><div class="more-in"><div class="list" style="margin-top:0">${sorted().slice(0,5).map(itemRow).join("")}</div>
-    <div class="row"><button type="button" class="btn grow" data-tab="prizes">${L("See all","すべて見る")}</button><button type="button" class="btn grow" data-act="add">${L("Log a past play","過去の記録を追加")}</button></div></div></details>`;
-  h+=`<div class="card"><a class="ig" href="https://www.instagram.com/crane_clubb/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".8" fill="#E8B84A"/></svg><span class="txt"><b>${L("Our Instagram","ふたりのインスタ")}</b><span class="sub">@crane_clubb</span></span><span class="btn sm gold">${L("Open","開く")}</span></a>
-    ${queue.length?`<button type="button" class="item" style="margin-top:10px" data-act="unposted"><span class="txt"><b>${L(queue.length+(queue.length===1?" prize":" prizes")+" not posted yet","未投稿の景品が"+queue.length+"個")}</b></span><span class="pill win">${L("See","見る")}</span></button>`:""}</div>`;
+  h+=`<p class="sub">${L(`All time: ${yen(tot.spent)} over ${tot.n} ${tot.n===1?"machine":"machines"}. Cost per prize counts the misses too.`,`通算：${tot.n}台で${yen(tot.spent)}。1個あたりには失敗した分も含みます。`)}${tot.value?" "+L(`Your prizes are worth about ${yen(tot.value)}.`,`景品の価値は約${yen(tot.value)}。`):""}</p>`;
   // months
   const months=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);const k=d.getFullYear()+"-"+pad(d.getMonth()+1);months.push([k,d.getMonth()+1,agg(all.filter(p=>(p.date||"").startsWith(k))).spent])}
   const mmax=Math.max(1,...months.map(m=>m[2]));
-  more+=`<div class="card"><h2>${L("Spending, last 6 months","直近6か月の出費")}</h2><div class="cols">${months.map(m=>`<div class="col" title="${m[0]}: ${yen(m[2])}"><b>${m[2]?yen(m[2]):""}</b><i style="height:${m[2]/mmax*100}%"></i><span>${S.lang==="ja"?m[1]+"月":new Date(2000,m[1]-1,1).toLocaleString("en-US",{month:"short"})}</span></div>`).join("")}</div></div>`;
+  h+=`<div class="card"><h2>${L("Spending, last 6 months","直近6か月の出費")}</h2><div class="cols">${months.map(m=>`<div class="col" title="${m[0]}: ${yen(m[2])}"><b>${m[2]?yen(m[2]):""}</b><i style="height:${m[2]/mmax*100}%"></i><span>${S.lang==="ja"?m[1]+"月":new Date(2000,m[1]-1,1).toLocaleString("en-US",{month:"short"})}</span></div>`).join("")}</div></div>`;
 
   // machines
   const mach=[...groupBy(all,"machine")].map(([k,l])=>[nameOf(MACHINES,k)||k,agg(l)]).sort((a,b)=>b[1].n-a[1].n);
-  more+=`<div class="card"><h2>${L("Win rate by machine type","台の種類ごとの成功率")}</h2>${barRows(mach.map(([n,a])=>[n,a.wins/a.n*100,rateLine(a)]))}</div>`;
+  h+=`<div class="card"><h2>${L("Win rate by machine type","台の種類ごとの成功率")}</h2>${barRows(mach.map(([n,a])=>[n,a.wins/a.n*100,rateLine(a)]))}</div>`;
   const arc=[...groupBy(all,p=>(p.arcade||"").trim())].map(([k,l])=>[k,agg(l)]).sort((a,b)=>b[1].n-a[1].n).slice(0,5);
-  if(arc.length)more+=`<div class="card"><h2>${L("Win rate by arcade","お店ごとの成功率")}</h2>${barRows(arc.map(([n,a])=>[n,a.wins/a.n*100,rateLine(a)]))}</div>`;
+  if(arc.length)h+=`<div class="card"><h2>${L("Win rate by arcade","お店ごとの成功率")}</h2>${barRows(arc.map(([n,a])=>[n,a.wins/a.n*100,rateLine(a)]))}</div>`;
   const tg=TAGS.map(t=>[L(t[1],t[2]),agg(all.filter(p=>(p.tags||[]).includes(t[0])))]).filter(x=>x[1].n);
-  if(tg.length)more+=`<div class="card"><h2>${L("What works","効いたテクニック")}</h2><p class="sub">${L("Win rate when you used each technique","使った時の成功率")}</p>${barRows(tg.map(([n,a])=>[n,a.wins/a.n*100,L(`${a.wins} of ${a.n} won`,`${a.n}回中${a.wins}回`)]))}</div>`;
+  if(tg.length)h+=`<div class="card"><h2>${L("What works","効いたテクニック")}</h2><p class="sub">${L("Win rate when you used each technique","使った時の成功率")}</p>${barRows(tg.map(([n,a])=>[n,a.wins/a.n*100,L(`${a.wins} of ${a.n} won`,`${a.n}回中${a.wins}回`)]))}</div>`;
 
-  h+=`<details class="more-stats" ${S.moreOpen?"open":""}><summary class="btn">${L("More stats","くわしい統計")}</summary><div class="more-in">${more}</div></details>`;
+  h+=`<div class="card"><div class="row sp"><h2>${L("Recent plays","最近のプレイ")}</h2><button type="button" class="btn sm" data-act="add">${L("Log a past play","過去の記録を追加")}</button></div><div class="list">${sorted().slice(0,5).map(itemRow).join("")}</div></div>`;
   v.innerHTML=h;
 }
 
