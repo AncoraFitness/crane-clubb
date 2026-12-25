@@ -429,9 +429,7 @@ function renderHome(){
     const ids=players().filter(id=>sc[id]).concat(Object.keys(sc).filter(id=>!players().includes(id))),tp=Math.max(1,ids.reduce((n,id)=>n+sc[id].plays,0)),col=["var(--gold)","var(--jade)","#F4EDD8","#9BE8C6"];
     h+=`<div class="card"><h2>${L("Together","ふたりで")}</h2>
      <div class="big" style="margin-top:4px">${tot.wins} <small>${L(tot.wins===1?"prize won as a team":"prizes won as a team","個をチームでゲット")}</small></div>
-     <div class="teambar" role="img" aria-label="${esc(ids.map(id=>who(id)+" "+sc[id].plays).join(", "))}">${ids.map((id,n)=>sc[id].plays?`<i style="flex:${sc[id].plays};background:${col[n%4]}"></i>`:"").join("")}</div>
-     <div class="teamkey">${ids.map((id,n)=>`<span><i style="background:${col[n%4]}"></i><b>${esc(who(id))}</b> ${sc[id].plays}${L(" plays","回")}</span>`).join("")}</div>
-     <p class="sub" style="margin-top:8px">${L("Spent together: ","ふたりで使った金額：")}<b style="color:var(--cream)">${yen(tot.spent)}</b></p></div>`;}
+     <p class="sub" style="margin-top:8px">${L("Total plays: ","合計プレイ：")}<b style="color:var(--cream)">${tot.plays}</b> · ${L("Total spent: ","合計金額：")}<b style="color:var(--cream)">${yen(tot.spent)}</b></p></div>`;}
 
   h+=`<details class="more-stats" data-k="recentOpen" ${S.recentOpen?"open":""}><summary class="btn">${L("Previous prizes and plays","これまでの景品とプレイ")}</summary><div class="more-in"><div class="list" style="margin-top:0">${sorted().slice(0,5).map(itemRow).join("")}</div>
     <div class="row"><button type="button" class="btn grow" data-tab="prizes">${L("See all","すべて見る")}</button><button type="button" class="btn grow" data-act="add">${L("Log a past play","過去の記録を追加")}</button></div></div></details>`;
