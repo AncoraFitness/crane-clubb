@@ -257,6 +257,12 @@ details.more-stats[open] summary::after{content:"▴"}
 .coins{display:flex;gap:6px;margin-top:12px}
 .coins i{flex:1;aspect-ratio:1;max-width:34px;border-radius:50%;border:2px solid var(--line);background:var(--felt)}
 .coins i.on{border-color:#B98A1F;background:radial-gradient(circle at 35% 30%,#F8DB8A,#E8B84A 60%,#C99528)}
+.prize .ph .cap{width:84px;height:84px;font-size:38px;cursor:inherit}
+.prize .in b{font-size:16.5px}
+.day .dot{width:9px;height:9px}
+.day .num{font-size:16px}
+.count{font-size:clamp(52px,16vw,68px)}
+.spent{font-size:26px}
 </style>
 </head>
 <body>
@@ -407,7 +413,7 @@ function barRows(rows){ // rows: [label, pct 0-100, text]
 function itemRow(p){
   const src=photoSrc(p);
   return `<button type="button" class="item" data-open="${esc(p.id)}">${src?`<img class="thumb" src="${esc(src)}" alt="">`:""}
-   <span class="txt"><b>${esc(title(p))}</b><span>${esc(fd(p.date))} · ${esc(p.arcade||nameOf(MACHINES,p.machine))} · ${num(p.plays)}${L(" plays","回")} · ${yen(p.spent)}</span></span>
+   <span class="txt"><b>${esc(title(p))}</b><span>${esc(fd(p.date))} · ${esc(p.arcade||nameOf(MACHINES,p.machine))} · ${yen(p.spent)}</span></span>
    <span class="pill ${p.won?"win":"lost"}">${p.won?L("Got it","ゲット"):L("Missed","残念")}</span></button>`;
 }
 const EMO={plush:"🧸",figure:"🤖",snack:"🍫",mascot:"🔑",goods:"🎁",other:"⭐"};
@@ -477,8 +483,7 @@ function renderPlay(){
   $("v-play").innerHTML=`<button type="button" class="card setup-sum" data-act="setup"><span class="txt"><span class="lab">${L("This machine","この台")}</span><b>${esc(line1)}</b>
      <span class="sub">${yen(l.price)}${L(" per play","/回")} · ${esc(dealText(l))}${l.limit>0?" · "+L("limit ","上限 ")+yen(l.limit):""}</span></span><span class="btn sm">${L("Change","変更")}</span></button>
    <div class="card stage">
-    <div class="optrow" style="align-items:center"><div class="lab">${L("Who is playing now?","いまプレイしているのは？")}</div><div class="chips" role="group">${pl.map(id=>`<button type="button" class="chip" data-player="${esc(id)}" aria-pressed="${l.player===id}">${esc(who(id))}</button>`).join("")}</div></div>
-    <div style="text-align:center"><div class="count" id="l-count"></div><div class="spent" id="l-spent"></div><div class="sub" id="l-who"></div></div>
+    <div style="text-align:center"><div class="count" id="l-count"></div><div class="spent" id="l-spent"></div></div>
     <button type="button" class="coin" id="l-tap">${L("TAP","タップ")}<small id="l-tapsub"></small></button>
     <div style="width:100%"><div class="meter" id="l-meter"><i></i></div><div class="sub" id="l-limtxt" style="margin-top:6px;text-align:center"></div></div>
     <div class="row" style="justify-content:center"><button type="button" class="btn sm" id="l-undo">${L("Undo last","1回戻す")}</button><button type="button" class="btn sm" id="l-deal"></button><button type="button" class="btn sm ghost" id="l-reset">${L("Reset","リセット")}</button></div>
@@ -500,7 +505,7 @@ function openSetup(){
     ${wish.length?`<div class="chips">${wish.map(w=>`<button type="button" class="chip" data-wishpick="${esc(w.name)}" aria-pressed="${same(l.prize,w.name)}">${esc(w.name)}</button>`).join("")}</div>`:""}</div>
    <div class="optrow"><label class="f">${L("Arcade","お店")}<input type="text" id="l-arcade" value="${esc(l.arcade)}" placeholder="${L("e.g. GiGO Akihabara","例：GiGO 秋葉原")}"></label>
     ${arcades.length?`<div class="chips">${arcades.map(a=>`<button type="button" class="chip" data-arc="${esc(a)}" aria-pressed="${same(l.arcade,a)}">${esc(a)}</button>`).join("")}</div>`:""}
-    <div class="sub" id="l-archint">${esc(arcHint(l.arcade))}</div><button type="button" class="link" style="align-self:flex-start;padding-left:0" data-act="arcades">${L("Manage arcades","お店を管理")}</button></div>
+    <div class="sub" id="l-archint">${esc(arcHint(l.arcade))}</div></div>
    <label class="f">${L("Walk-away limit (¥)","やめる上限（円）")}<input type="number" id="l-limit" inputmode="numeric" min="0" step="100" value="${l.limit}"></label>
    <button type="button" class="btn gold xl" id="s-start">${l.plays>0?L("Done","完了"):L("Start","スタート")}</button>`);
 }
@@ -509,7 +514,6 @@ function updatePlay(pop){
   c.textContent=L(l.plays+(l.plays===1?" play":" plays"),l.plays+"回");
   if(pop){c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop")}
   $("l-spent").textContent=yen(l.spent);
-  $("l-who").textContent=players().map(id=>who(id)+" "+((l.by&&l.by[id])||[0])[0]+L("","回")).join(" · ");
   $("l-tapsub").textContent=L("1 play · ","1プレイ ")+yen(l.price);
   const dl=$("l-deal");dl.hidden=!(l.dealPlays>0&&l.dealPrice>0);dl.textContent=L(`${l.dealPlays} plays for ${yen(l.dealPrice)}`,`${yen(l.dealPrice)}で${l.dealPlays}回`);
   const m=$("l-meter"),hit=l.limit>0&&l.spent>=l.limit;
@@ -525,22 +529,21 @@ function tap(n,cost){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}cons
 
 /* ---------- prizes ---------- */
 function renderPrizes(){
-  const F=[["all","All","すべて"],["won","Got it","ゲット"],["lost","Missed","残念"],["unposted","Not posted","未投稿"]];
+  const F=[["all","All","すべて"],["won","Got it","ゲット"],["unposted","Not posted","未投稿"]];if(S.filter==="lost")S.filter="all";
   let list=sorted();
   if(S.filter==="won")list=list.filter(p=>p.won);else if(S.filter==="lost")list=list.filter(p=>!p.won);else if(S.filter==="unposted")list=list.filter(p=>p.won&&!p.posted);
   const sw=`<div class="seg"><button type="button" class="chip" data-pview="log" aria-pressed="${S.pview==="log"}">${L("Prize log","景品ログ")}</button><button type="button" class="chip" data-pview="wish" aria-pressed="${S.pview==="wish"}">${L("Wishlist","ほしい物")}${S.wish.length?" ("+S.wish.length+")":""}</button></div>`;
   if(S.pview==="wish"){
     $("v-prizes").innerHTML=sw+`<div class="card" style="display:flex;flex-direction:column;gap:10px"><label class="f">${L("Prize you want","ほしい景品")}<input type="text" id="w-name"></label>
       <label class="f">${L("Where you saw it (optional)","見かけたお店（任意）")}<input type="text" id="w-where" list="arcades"></label><button type="button" class="btn gold" id="w-add">${L("Add to wishlist","リストに追加")}</button></div>
-     ${S.wish.length?`<div class="list">${S.wish.map(w=>`<div class="item"><span class="txt"><b>${esc(w.name)}</b><span>${esc([w.where,who(w.by)].filter(Boolean).join(" · "))}</span></span><button type="button" class="btn sm gold" data-wishgot="${esc(w.id)}">${L("Got it!","ゲット！")}</button><button type="button" class="btn sm ghost" data-wishdel="${esc(w.id)}" aria-label="${L("Remove","削除")}">×</button></div>`).join("")}</div>`
+     ${S.wish.length?`<div class="list">${S.wish.map(w=>`<div class="item"><span class="txt"><b>${esc(w.name)}</b><span>${esc(w.where||"")}</span></span><button type="button" class="btn sm gold" data-wishgot="${esc(w.id)}">${L("Got it!","ゲット！")}</button><button type="button" class="btn sm ghost" data-wishdel="${esc(w.id)}" aria-label="${L("Remove","削除")}">×</button></div>`).join("")}</div>`
       :`<p class="empty">${L("Add prizes you are hunting. They show up as one-tap choices when you start a play, and leave the list when you win them.","狙っている景品を追加。プレイ開始時にワンタップで選べて、ゲットするとリストから消えます。")}</p>`}`;
     return;
   }
-  $("v-prizes").innerHTML=sw+`<div class="row sp"><h2>${L("Prize log","景品ログ")}</h2><button type="button" class="btn sm gold" data-act="add">${L("Add","追加")}</button></div>
-   <div class="chips">${F.map(f=>`<button type="button" class="chip" data-filter="${f[0]}" aria-pressed="${S.filter===f[0]}">${L(f[1],f[2])}</button>`).join("")}</div>
-   ${list.length?`<div class="grid">${list.map(p=>{const src=photoSrc(p);return `<button type="button" class="prize" data-open="${esc(p.id)}">${src?`<img class="ph" src="${esc(src)}" alt="" loading="lazy">`:`<div class="ph">${LOGO}</div>`}
-     <div class="in"><b>${esc(title(p))}</b><span class="sub">${esc(fd(p.date))} · ${num(p.plays)}${L(" plays","回")} · ${yen(p.spent)}</span>
-     <span class="row" style="gap:4px"><span class="pill ${p.won?"win":"lost"}">${p.won?L("Got it","ゲット"):L("Missed","残念")}</span>${p.won&&share(p).got?`<span class="pill">${esc(who(share(p).got))}</span>`:""}${p.won&&p.posted?`<span class="pill ok">${L("Posted","投稿済み")}</span>`:""}</span></div></button>`}).join("")}</div>`
+  $("v-prizes").innerHTML=sw+`<div class="row sp"><div class="chips">${F.map(f=>`<button type="button" class="chip" data-filter="${f[0]}" aria-pressed="${S.filter===f[0]}">${L(f[1],f[2])}</button>`).join("")}</div><button type="button" class="btn sm gold" data-act="add">${L("Add","追加")}</button></div>
+   ${list.length?`<div class="grid">${list.map(p=>{const src=photoSrc(p);return `<button type="button" class="prize" data-open="${esc(p.id)}">${src?`<img class="ph" src="${esc(src)}" alt="" loading="lazy">`:`<div class="ph"><span class="cap" style="--r:-6deg">${EMO[p.cat]||"⭐"}</span></div>`}
+     <div class="in"><b>${esc(title(p))}</b><span class="sub">${esc(fd(p.date))} · ${yen(p.spent)}</span>
+     <span class="row" style="gap:4px"><span class="pill ${p.won?"win":"lost"}">${p.won?L("Got it","ゲット"):L("Missed","残念")}</span>${p.won&&p.posted?`<span class="pill ok">${L("Posted","投稿済み")}</span>`:""}</span></div></button>`}).join("")}</div>`
    :`<p class="empty">${!S.loaded?L("Loading…","読み込み中…"):S.plays.length?L("Nothing matches this filter.","この条件の記録はありません。"):L("Prizes and misses you save will show up here, with their photos.","保存した景品と失敗が、写真付きでここに並びます。")}</p>`}`;
 }
 
@@ -553,11 +556,11 @@ function renderCalendar(){
   let cells=dow.map(d=>`<div class="dow">${d}</div>`).join("")+"<div></div>".repeat(first.getDay());
   for(let d=1;d<=days;d++){const k=mk+"-"+pad(d),l=by.get(k)||[],a=agg(l);
     cells+=`<button type="button" class="day ${l.length?"has":""} ${k===today()?"today":""}" data-day="${k}" aria-pressed="${S.cal.sel===k}" aria-label="${k}${l.length?`, ${a.wins} ${L("won","ゲット")}, ${yen(a.spent)}`:""}">
-     <span class="num">${d}</span><span class="dots">${l.slice(0,6).map(p=>`<span class="dot ${p.won?"":"m"}"></span>`).join("")}</span>${l.length?`<span class="yen">${yen(a.spent)}</span>`:""}</button>`}
+     <span class="num">${d}</span><span class="dots">${l.slice(0,6).map(p=>`<span class="dot ${p.won?"":"m"}"></span>`).join("")}</span></button>`}
   const ma=agg([...by.values()].flat()),sel=S.cal.sel&&S.cal.sel.startsWith(mk)?S.cal.sel:null,sl=sel?(by.get(sel)||[]):[];
   $("v-calendar").innerHTML=`<div class="card"><div class="cal-head"><button type="button" class="btn sm" data-cal="-1" aria-label="${L("Previous month","前の月")}">‹</button><b>${head}</b><button type="button" class="btn sm" data-cal="1" aria-label="${L("Next month","次の月")}">›</button></div>
     <div class="cal">${cells}</div>
-    <div class="legend"><span><span class="dot"></span>${L("Got it","ゲット")}</span><span><span class="dot m"></span>${L("Missed","残念")}</span><span>${L(`This month: ${ma.wins} prizes, ${yen(ma.spent)}`,`今月：景品${ma.wins}個、${yen(ma.spent)}`)}</span></div></div>
+    <div class="legend"><span><span class="dot"></span>${L("Got it","ゲット")}</span><span><span class="dot m"></span>${L("Missed","残念")}</span></div></div>
    <div class="card"><h2>${sel?esc(fd(sel)):L("Pick a day","日付を選ぶ")}</h2>${sel?(sl.length?`<div class="list">${sl.map(itemRow).join("")}</div>`:`<p class="empty">${L("No plays this day.","この日の記録はありません。")}</p>`):`<p class="empty">${L("Tap a day to see what you got.","日付をタップすると、その日の景品が見られます。")}</p>`}</div>`;
 }
 
@@ -591,7 +594,6 @@ function openForm(p,fromLive){
   const isNew=!p.id;formCtx={p,fromLive,isNew};const src=photoSrc(p),more=!!(p.value||p.notes||(p.tags||[]).length);
   openSheet(`<h2>${isNew?L("Save this play","プレイを保存"):L("Edit play","記録を編集")}</h2>
    <div class="seg" role="group" aria-label="${L("Result","結果")}"><button type="button" class="chip" id="f-won" aria-pressed="${!!p.won}">${L("Got it!","ゲット！")}</button><button type="button" class="chip" id="f-lost" aria-pressed="${!p.won}">${L("Missed","残念")}</button></div>
-   <div class="optrow"><div class="lab" id="f-gotlab">${p.won?L("Who made the final grab?","最後のひと押しは？"):L("Who played?","だれがプレイ？")}</div><div class="chips" id="f-got" role="group">${players().map(id=>`<button type="button" class="chip" data-got="${esc(id)}" aria-pressed="${(p.gotBy||p.player||p.by||S.me)===id}">${esc(who(id))}</button>`).join("")}</div></div>
    <label class="f">${L("Prize","景品")}<input type="text" id="f-prize" value="${esc(p.prize||"")}"></label>
    <div class="photo-pick"><img id="f-prev" alt="" ${src?`src="${esc(src)}"`:"hidden"}><label class="btn grow">${src?L("Change photo","写真を変更"):L("Add a photo","写真を追加")}<input type="file" id="f-photo" accept="image/*" class="vh"></label></div>
    <div class="fields">
@@ -644,8 +646,8 @@ async function saveForm(){
 
 function openDetail(id){
   const p=S.plays.find(x=>x.id===id);if(!p)return;const src=photoSrc(p);
-  const rows=[[L("Result","結果"),p.won?L("Got it","ゲット"):L("Missed","残念")],[L("Date","日付"),fd(p.date)],[L("Arcade","お店"),p.arcade],[L("Machine","台"),nameOf(MACHINES,p.machine)],[L("Prize type","種類"),nameOf(CATS,p.cat)],
-   [L("Plays","回数"),num(p.plays)],[L("Spent","金額"),yen(p.spent)],[L("Worth","価値"),p.value?yen(p.value):""],[L("Techniques","テクニック"),(p.tags||[]).map(t=>nameOf(TAGS,t)).filter(Boolean).join(", ")],[p.won?L("Final grab by","最後のひと押し"):L("Played by","プレイした人"),p.won?who(share(p).got):tapLine(p)],[p.won?L("Plays by","プレイ回数"):"",p.won?tapLine(p):""],[L("Logged by","記録者"),who(p.by)],[L("Notes","メモ"),p.notes]].filter(r=>r[1]!==""&&r[1]!=null);
+  const rows=[[L("Result","結果"),p.won?L("Got it","ゲット"):L("Missed","残念")],[L("Date","日付"),fd(p.date)],[L("Arcade","お店"),p.arcade],[L("Machine","台"),nameOf(MACHINES,p.machine)],
+   [L("Plays","回数"),num(p.plays)],[L("Spent","金額"),yen(p.spent)],[L("Techniques","テクニック"),(p.tags||[]).map(t=>nameOf(TAGS,t)).filter(Boolean).join(", ")],[L("Notes","メモ"),p.notes]].filter(r=>r[1]!==""&&r[1]!=null);
   openSheet(`${src?`<img class="photo" src="${esc(src)}" alt="${esc(title(p))}">`:""}<h2>${esc(title(p))}</h2>
    <dl class="kv">${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
    <div class="row">${p.won?`<button type="button" class="btn gold grow" data-ig="${esc(p.id)}">${L("Instagram caption","インスタ投稿文")}</button>`:""}<button type="button" class="btn grow" data-edit="${esc(p.id)}">${L("Edit","編集")}</button></div>
@@ -781,7 +783,7 @@ document.addEventListener("click",async e=>{
     case "l-undo":{const h=S.live.hist&&S.live.hist.pop();if(h){S.live.plays-=h[0];S.live.spent-=h[1];const b=S.live.by&&S.live.by[h[2]];if(b){b[0]-=h[0];b[1]-=h[1]}updatePlay()}break}
     case "l-reset":if(t.dataset.armed2){Object.assign(S.live,{plays:0,spent:0,by:{},hist:[]});renderPlay()}else{t.dataset.armed2="1";t.textContent=L("Tap again to clear","もう一度で消去")}break;
     case "l-won":case "l-lost":{const l=S.live;openForm({won:t.id==="l-won",prize:l.prize,arcade:l.arcade,machine:l.machine,cat:"plush",plays:l.plays,spent:l.spent,date:today(),gotBy:l.player,player:l.player,taps:Object.fromEntries(Object.entries(l.by||{}).filter(e=>e[1][0]>0).map(e=>[e[0],e[1][0]])),spentBy:Object.fromEntries(Object.entries(l.by||{}).filter(e=>e[1][1]>0).map(e=>[e[0],e[1][1]]))},true);break}
-    case "f-won":case "f-lost":$("f-won").setAttribute("aria-pressed",t.id==="f-won");$("f-lost").setAttribute("aria-pressed",t.id==="f-lost");$("f-gotlab").textContent=t.id==="f-won"?L("Who made the final grab?","最後のひと押しは？"):L("Who played?","だれがプレイ？");break;
+    case "f-won":case "f-lost":$("f-won").setAttribute("aria-pressed",t.id==="f-won");$("f-lost").setAttribute("aria-pressed",t.id==="f-lost");break;
     case "f-save":saveForm();break;
     case "c-share":if(cardFile){try{await navigator.share({files:[cardFile]})}catch(x){if(!x||x.name!=="AbortError")toast(L("Sharing did not open. Use Save image.","共有を開けませんでした。「画像を保存」を使ってください。"))}}break;
     case "ar-add":{const v=$("ar-new").value.trim();if(v&&!arcadeList().some(n=>same(n,v))){S.arcx=S.arcx.concat(v);try{await setRow("arcades",{list:S.arcx})}catch(x){toast(L("Could not save.","保存できませんでした。"))}}openArcades();break}
