@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Crane Clubb">
-<link rel="manifest" href="manifest.webmanifest?v=2">
-<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=3">
+<link rel="apple-touch-icon" href="icon-180.png?v=3">
 <link rel="icon" href="icon-192.png?v=2">
 <title>Crane Clubb</title>
 <meta name="description" content="Crane Clubb: our shared crane game tracker.">
@@ -265,7 +265,7 @@ details.more-stats[open] summary::after{content:"▴"}
 "use strict";
 /* ---------- state ---------- */
 const now=new Date();
-const S={lang:"en",tab:"home",plays:[],budget:10000,loaded:false,loadFailed:false,live:null,names:{},members:{},me:null,filter:"all",
+const S={lang:"en",tab:"home",plays:[],budget:10000,loaded:false,loadFailed:false,live:null,names:{},members:{},wish:[],arcx:[],pview:"log",me:null,filter:"all",
   cal:{y:now.getFullYear(),m:now.getMonth(),sel:null}};
 let sb=null,session=null,igFile=null;
 const CFG=window.CC_CONFIG||{};
@@ -463,7 +463,7 @@ function renderPlay(){
   updatePlay();
 }
 function openSetup(){
-  const l=S.live,arcades=[...new Set(sorted().map(p=>(p.arcade||"").trim()).filter(Boolean))].slice(0,4);
+  const l=S.live,arcades=arcadeList().slice(0,5),wish=S.wish.slice(0,6);
   const pc=l.pc||!PRICES.includes(l.price),di=DEALS.findIndex(d=>d[0]===l.dealPlays&&d[1]===l.dealPrice),dc=l.dc||di<0,pl=players();
   openSheet(`<h2>${l.plays>0?L("This machine","この台"):L("New play","新しいプレイ")}</h2>
    <div class="optrow"><div class="lab">${L("Machine type","台の種類")}</div><div class="chips">${MACHINES.map(m=>`<button type="button" class="chip" data-mach="${m[0]}" aria-pressed="${l.machine===m[0]}">${L(m[1],m[2])}</button>`).join("")}</div></div>
@@ -471,9 +471,11 @@ function openSetup(){
     ${pc?`<label class="f">${L("Price per play (¥)","1回の料金（円）")}<input type="number" id="l-price" inputmode="numeric" min="0" step="10" value="${l.price}"></label>`:""}</div>
    <div class="optrow"><div class="lab">${L("Deal on this machine","この台のまとめ買い")}</div><div class="chips">${DEALS.map((d,i)=>`<button type="button" class="chip" data-deal="${i}" aria-pressed="${!dc&&di===i}">${d[0]?L(`${d[0]} for ${yen(d[1])}`,`${yen(d[1])}で${d[0]}回`):L("None","なし")}</button>`).join("")}<button type="button" class="chip" data-deal="other" aria-pressed="${dc}">${L("Other","その他")}</button></div>
     ${dc?`<div class="fields"><label class="f">${L("Plays","回数")}<input type="number" id="l-dealplays" inputmode="numeric" min="0" step="1" value="${l.dealPlays}"></label><label class="f">${L("Price (¥)","料金（円）")}<input type="number" id="l-dealprice" inputmode="numeric" min="0" step="100" value="${l.dealPrice}"></label></div>`:""}</div>
-   <label class="f">${L("Prize you are going for","狙っている景品")}<input type="text" id="l-prize" value="${esc(l.prize)}"></label>
+   <div class="optrow"><label class="f">${L("Prize you are going for","狙っている景品")}<input type="text" id="l-prize" value="${esc(l.prize)}"></label>
+    ${wish.length?`<div class="chips">${wish.map(w=>`<button type="button" class="chip" data-wishpick="${esc(w.name)}" aria-pressed="${same(l.prize,w.name)}">${esc(w.name)}</button>`).join("")}</div>`:""}</div>
    <div class="optrow"><label class="f">${L("Arcade","お店")}<input type="text" id="l-arcade" value="${esc(l.arcade)}" placeholder="${L("e.g. GiGO Akihabara","例：GiGO 秋葉原")}"></label>
-    ${arcades.length?`<div class="chips">${arcades.map(a=>`<button type="button" class="chip" data-arc="${esc(a)}" aria-pressed="${l.arcade===a}">${esc(a)}</button>`).join("")}</div>`:""}</div>
+    ${arcades.length?`<div class="chips">${arcades.map(a=>`<button type="button" class="chip" data-arc="${esc(a)}" aria-pressed="${same(l.arcade,a)}">${esc(a)}</button>`).join("")}</div>`:""}
+    <div class="sub" id="l-archint">${esc(arcHint(l.arcade))}</div><button type="button" class="link" style="align-self:flex-start;padding-left:0" data-act="arcades">${L("Manage arcades","お店を管理")}</button></div>
    <label class="f">${L("Walk-away limit (¥)","やめる上限（円）")}<input type="number" id="l-limit" inputmode="numeric" min="0" step="100" value="${l.limit}"></label>
    <button type="button" class="btn gold xl" id="s-start">${l.plays>0?L("Done","完了"):L("Start","スタート")}</button>`);
 }
@@ -501,7 +503,15 @@ function renderPrizes(){
   const F=[["all","All","すべて"],["won","Got it","ゲット"],["lost","Missed","残念"],["unposted","Not posted","未投稿"]];
   let list=sorted();
   if(S.filter==="won")list=list.filter(p=>p.won);else if(S.filter==="lost")list=list.filter(p=>!p.won);else if(S.filter==="unposted")list=list.filter(p=>p.won&&!p.posted);
-  $("v-prizes").innerHTML=`<div class="row sp"><h2>${L("Prize log","景品ログ")}</h2><button type="button" class="btn sm gold" data-act="add">${L("Add","追加")}</button></div>
+  const sw=`<div class="seg"><button type="button" class="chip" data-pview="log" aria-pressed="${S.pview==="log"}">${L("Prize log","景品ログ")}</button><button type="button" class="chip" data-pview="wish" aria-pressed="${S.pview==="wish"}">${L("Wishlist","ほしい物")}${S.wish.length?" ("+S.wish.length+")":""}</button></div>`;
+  if(S.pview==="wish"){
+    $("v-prizes").innerHTML=sw+`<div class="card" style="display:flex;flex-direction:column;gap:10px"><label class="f">${L("Prize you want","ほしい景品")}<input type="text" id="w-name"></label>
+      <label class="f">${L("Where you saw it (optional)","見かけたお店（任意）")}<input type="text" id="w-where" list="arcades"></label><button type="button" class="btn gold" id="w-add">${L("Add to wishlist","リストに追加")}</button></div>
+     ${S.wish.length?`<div class="list">${S.wish.map(w=>`<div class="item"><span class="txt"><b>${esc(w.name)}</b><span>${esc([w.where,who(w.by)].filter(Boolean).join(" · "))}</span></span><button type="button" class="btn sm gold" data-wishgot="${esc(w.id)}">${L("Got it!","ゲット！")}</button><button type="button" class="btn sm ghost" data-wishdel="${esc(w.id)}" aria-label="${L("Remove","削除")}">×</button></div>`).join("")}</div>`
+      :`<p class="empty">${L("Add prizes you are hunting. They show up as one-tap choices when you start a play, and leave the list when you win them.","狙っている景品を追加。プレイ開始時にワンタップで選べて、ゲットするとリストから消えます。")}</p>`}`;
+    return;
+  }
+  $("v-prizes").innerHTML=sw+`<div class="row sp"><h2>${L("Prize log","景品ログ")}</h2><button type="button" class="btn sm gold" data-act="add">${L("Add","追加")}</button></div>
    <div class="chips">${F.map(f=>`<button type="button" class="chip" data-filter="${f[0]}" aria-pressed="${S.filter===f[0]}">${L(f[1],f[2])}</button>`).join("")}</div>
    ${list.length?`<div class="grid">${list.map(p=>{const src=photoSrc(p);return `<button type="button" class="prize" data-open="${esc(p.id)}">${src?`<img class="ph" src="${esc(src)}" alt="" loading="lazy">`:`<div class="ph">${LOGO}</div>`}
      <div class="in"><b>${esc(title(p))}</b><span class="sub">${esc(fd(p.date))} · ${num(p.plays)}${L(" plays","回")} · ${yen(p.spent)}</span>
@@ -534,7 +544,15 @@ function renderTips(){
     ${PHRASES.map(p=>`<div class="phrase"><b lang="ja">${p[0]}</b><i>${p[1]}</i>${p[2]}</div>`).join("")}</details>`;
 }
 
-function renderData(){renderHome();renderPrizes();renderCalendar()}
+function renderData(){renderHome();if(!$("v-prizes").contains(document.activeElement)||document.activeElement.tagName!=="INPUT")renderPrizes();renderCalendar()}
+const same=(a,b)=>(a||"").trim().toLowerCase()===(b||"").trim().toLowerCase();
+async function setRow(id,data){const r=await sb.from("settings").upsert({id,data});if(r.error)throw r.error}
+function arcadeList(){const out=[];for(const n of [...sorted().map(p=>(p.arcade||"").trim()),...S.arcx])if(n&&!out.some(x=>same(x,n)))out.push(n);return out}
+function arcHint(name){
+  const l=S.plays.filter(p=>name&&same(p.arcade,name));if(!l.length)return "";
+  const a=agg(l),best=[...groupBy(l.filter(p=>p.won),"machine")].sort((x,y)=>y[1].length-x[1].length)[0];
+  return L(`Here before: ${a.wins} of ${a.n} won`,`このお店：${a.n}回中${a.wins}回ゲット`)+(a.wins?" · "+yen(a.spent/a.wins)+L(" per prize","/個"):"")+(best?" · "+L("best on ","得意：")+nameOf(MACHINES,best[0]):"");
+}
 function renderAll(){renderChrome();renderData();renderPlay();renderTips();showTab(S.tab,true)}
 
 /* ---------- sheets ---------- */
@@ -593,6 +611,7 @@ async function saveForm(){
       rec.photoPath=path;if(old)sb.storage.from("photos").remove([old]).catch(()=>{})}
     await putPlay(rec);
     if(fromLive){const o=S.live;S.live=Object.assign(newLive(),{arcade:rec.arcade,machine:o.machine,price:o.price,pc:o.pc,dc:o.dc,dealPlays:o.dealPlays,dealPrice:o.dealPrice,limit:o.limit,player:o.player,ready:false});renderPlay()}
+    if(rec.won&&S.wish.some(w=>same(w.name,rec.prize))){S.wish=S.wish.filter(w=>!same(w.name,rec.prize));setRow("wishlist",{items:S.wish}).catch(()=>{})}
     closeSheet();toast(rec.won?L("Saved. Nice catch!","保存しました。ナイスゲット！"):L("Saved.","保存しました。"));
     if(isNew&&fromLive){S.cal.sel=rec.date;showTab(rec.won?"prizes":"home")}
   }catch(e){btn.disabled=false;btn.textContent=L("Save","保存");toast(L("Could not save: ","保存できませんでした：")+(e&&e.message||e))}
@@ -620,8 +639,64 @@ function openIG(id){
    <label class="f">${L("Caption","投稿文")}<textarea id="ig-text" style="min-height:150px">${esc(caption(p))}</textarea></label>
    ${navigator.share?`<button type="button" class="btn gold" id="ig-share">${L("Share to Instagram","インスタにシェア")}</button>`:""}
    <div class="row"><button type="button" class="btn ${navigator.share?"":"gold"} grow" id="ig-copy">${L("Copy caption","投稿文をコピー")}</button><a class="btn grow" href="https://www.instagram.com/crane_clubb/" target="_blank" rel="noopener">${L("Open Instagram","インスタを開く")}</a></div>
+   <button type="button" class="btn" data-card="${esc(p.id)}">${L("Make a share card","シェア用カードを作る")}</button>
    <div class="row"><button type="button" class="btn grow" data-posted="${esc(p.id)}">${p.posted?L("Mark as not posted","未投稿に戻す"):L("Mark as posted","投稿済みにする")}</button><button type="button" class="btn grow" data-close>${L("Close","閉じる")}</button></div>`);
 }
+let cardFile=null;
+function fitText(c,text,max,size,min,font){let f=size;do{c.font=font(f);if(c.measureText(text).width<=max)return text;f-=4}while(f>=min);let t=text;while(t.length>1&&c.measureText(t+"…").width>max)t=t.slice(0,-1);return t+"…"}
+async function loadImg(src){const r=await fetch(src);if(!r.ok)throw new Error("image");return await createImageBitmap(await r.blob())}
+async function makeCard(p){
+  const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
+  const disp=f=>`${f}px "Dela Gothic One","Zen Kaku Gothic New",sans-serif`,body=(f,w)=>`${w||700} ${f}px "Zen Kaku Gothic New","Hiragino Sans",sans-serif`;
+  const name=title(p),line1=L(`${num(p.plays)} plays · ${yen(p.spent)}`,`${num(p.plays)}回・${yen(p.spent)}`),got=share(p).got;
+  const line2=[p.arcade,fd(p.date),got?(got===S.me?myName():who(got)):""].filter(Boolean).join(" · ");
+  try{await Promise.all([document.fonts.load(disp(72),name+"GOT IT!ゲット@crane_clubb"),document.fonts.load(body(44),line1+line2)])}catch(e){}
+  const g=c.createRadialGradient(W/2,300,60,W/2,500,1100);g.addColorStop(0,"#1F6A4E");g.addColorStop(.6,"#0F3A2C");g.addColorStop(1,"#071C15");c.fillStyle=g;c.fillRect(0,0,W,H);
+  const X=60,Y=60,PW=960,PH=880;c.save();c.beginPath();c.roundRect(X,Y,PW,PH,48);c.clip();c.fillStyle="#123A2C";c.fillRect(X,Y,PW,PH);
+  let img=null;try{const src=photoSrc(p);img=await loadImg(src||"icon-512.png");
+    if(src){const sc=Math.max(PW/img.width,PH/img.height),w=img.width*sc,h=img.height*sc;c.drawImage(img,X+(PW-w)/2,Y+(PH-h)/2,w,h)}else c.drawImage(img,X+(PW-560)/2,Y+(PH-560)/2,560,560)}catch(e){}
+  c.restore();c.lineWidth=6;c.strokeStyle="#E8B84A";c.beginPath();c.roundRect(X,Y,PW,PH,48);c.stroke();
+  const tag=L("GOT IT!","ゲット！");c.font=disp(46);const tw=c.measureText(tag).width+64;c.fillStyle="#E8B84A";c.beginPath();c.roundRect(X+36,Y+36,tw,84,42);c.fill();c.fillStyle="#2A1E00";c.textBaseline="middle";c.fillText(tag,X+68,Y+80);
+  c.textBaseline="alphabetic";c.fillStyle="#E8B84A";const t=fitText(c,name,PW,76,48,disp);c.fillText(t,X,1040);
+  c.fillStyle="#F4EDD8";c.font=body(46);c.fillText(line1,X,1112);
+  c.fillStyle="#C2D6CC";c.font=body(36,500);c.fillText(fitText(c,line2,PW,36,30,f=>body(f,500)),X,1170);
+  try{const ic=await loadImg("icon-192.png");c.save();c.beginPath();c.roundRect(X,1218,84,84,20);c.clip();c.drawImage(ic,X,1218,84,84);c.restore()}catch(e){}
+  c.fillStyle="#E8B84A";c.font=disp(40);c.fillText("@crane_clubb",X+108,1274);
+  return await new Promise(ok=>cv.toBlob(ok,"image/png"));
+}
+async function openCard(id){
+  const p=S.plays.find(x=>x.id===id);if(!p)return;cardFile=null;
+  openSheet(`<h2>${L("Share card","シェア用カード")}</h2><p class="sub" id="c-msg">${L("Making your card…","カードを作成中…")}</p><img class="photo" id="c-img" alt="" hidden>
+   <div class="row" id="c-row" hidden><button type="button" class="btn gold grow" id="c-share">${L("Share","シェア")}</button><a class="btn grow" id="c-save" download="crane-clubb.png">${L("Save image","画像を保存")}</a></div>
+   <div class="row"><button type="button" class="btn grow" data-ig="${esc(p.id)}">${L("Back","戻る")}</button><button type="button" class="btn grow" data-close>${L("Close","閉じる")}</button></div>`);
+  try{const blob=await makeCard(p);if(!$("c-img"))return;const url=URL.createObjectURL(blob);cardFile=new File([blob],"crane-clubb.png",{type:"image/png"});
+    $("c-img").src=url;$("c-img").hidden=false;$("c-save").href=url;$("c-row").hidden=false;$("c-msg").textContent=L("Sized for an Instagram post (4:5).","インスタ投稿サイズ（4:5）です。");
+    if(!(navigator.canShare&&navigator.canShare({files:[cardFile]})))$("c-share").hidden=true;
+  }catch(e){if($("c-msg"))$("c-msg").textContent=L("The card could not be made. Try again, or share the photo instead.","カードを作れませんでした。もう一度試すか、写真をシェアしてください。")}
+}
+
+/* ---------- arcades ---------- */
+function openArcades(){
+  const list=arcadeList();
+  openSheet(`<h2>${L("Arcades","お店")}</h2>
+   <div class="pw"><input type="text" id="ar-new" placeholder="${L("New arcade name","新しいお店の名前")}"><button type="button" class="btn gold" id="ar-add">${L("Add","追加")}</button></div>
+   ${list.length?`<div class="list">${list.map(n=>{const k=S.plays.filter(p=>same(p.arcade,n)).length;return `<div class="item"><span class="txt"><b>${esc(n)}</b><span>${esc(arcHint(n)||L("No plays yet","まだ記録なし"))}</span></span><button type="button" class="btn sm" data-arren="${esc(n)}">${L("Rename","名前変更")}</button>${k?"":`<button type="button" class="btn sm ghost" data-ardel="${esc(n)}" aria-label="${L("Remove","削除")}">×</button>`}</div>`}).join("")}</div>`:`<p class="empty">${L("No arcades yet. Add the ones you go to.","まだありません。よく行くお店を追加しましょう。")}</p>`}
+   <button type="button" class="btn" data-close>${L("Close","閉じる")}</button>`);
+}
+function openRename(from){
+  openSheet(`<h2>${L("Rename arcade","お店の名前を変更")}</h2><p class="sub">${L("To merge two arcades, type the other one's name exactly. All its plays move over.","2つのお店をまとめるには、もう一方の名前をそのまま入力。記録もすべて移ります。")}</p>
+   <label class="f">${L("Name","名前")}<input type="text" id="ar-name" value="${esc(from)}"></label>
+   <div class="row"><button type="button" class="btn grow" data-act="arcades">${L("Cancel","キャンセル")}</button><button type="button" class="btn gold grow" id="ar-save" data-from="${esc(from)}">${L("Save","保存")}</button></div>`);
+}
+async function renameArcade(from,to,btn){
+  to=to.trim();if(!to||to===from){openArcades();return}
+  btn.disabled=true;const target=arcadeList().find(n=>same(n,to)&&!same(n,from))||to;
+  try{for(const p of S.plays.filter(p=>same(p.arcade,from)))await putPlay({...p,arcade:target});
+    S.arcx=S.arcx.filter(n=>!same(n,from)&&!same(n,target)).concat(target);await setRow("arcades",{list:S.arcx});
+    if(same(S.live.arcade,from)){S.live.arcade=target;saveLive();renderPlay()}
+    openArcades();toast(L("Updated.","更新しました。"))}catch(e){btn.disabled=false;toast(L("Could not save: ","保存できませんでした：")+(e&&e.message||e))}
+}
+
 function openBudget(){
   openSheet(`<h2>${L("Monthly budget","1か月の予算")}</h2><p class="sub">${L("Shared between both of you.","2人共通の予算です。")}</p>
    <label class="f">${L("Budget (¥)","予算（円）")}<input type="number" id="b-val" inputmode="numeric" min="0" step="500" value="${S.budget}"></label>
@@ -660,6 +735,14 @@ document.addEventListener("click",async e=>{
   if(d.mach){S.live.machine=d.mach;renderPlay();openSetup();return}
   if(d.arc){S.live.arcade=d.arc;renderPlay();openSetup();return}
   if(d.act==="setup"){openSetup();return}
+  if(d.act==="arcades"){openArcades();return}
+  if(d.card){openCard(d.card);return}
+  if(d.pview){S.pview=d.pview;renderPrizes();return}
+  if(d.wishpick){S.live.prize=d.wishpick;saveLive();renderPlay();openSetup();return}
+  if(d.arren){openRename(d.arren);return}
+  if(d.ardel){S.arcx=S.arcx.filter(n=>!same(n,d.ardel));try{await setRow("arcades",{list:S.arcx})}catch(x){}openArcades();return}
+  if(d.wishgot){const w=S.wish.find(x=>x.id===d.wishgot);if(w)openForm({won:true,prize:w.name,arcade:w.where||"",machine:"two",cat:"plush",date:today()},false);return}
+  if(d.wishdel){S.wish=S.wish.filter(x=>x.id!==d.wishdel);renderPrizes();try{await setRow("wishlist",{items:S.wish})}catch(x){toast(L("Could not save.","保存できませんでした。"))}return}
   if(d.act==="unposted"){S.filter="unposted";renderPrizes();showTab("prizes");return}
   if(t.id==="s-start"){S.live.ready=true;saveLive();closeSheet();renderPlay();return}
   if(d.tag){t.setAttribute("aria-pressed",t.getAttribute("aria-pressed")!=="true");return}
@@ -675,6 +758,12 @@ document.addEventListener("click",async e=>{
     case "l-won":case "l-lost":{const l=S.live;openForm({won:t.id==="l-won",prize:l.prize,arcade:l.arcade,machine:l.machine,cat:"plush",plays:l.plays,spent:l.spent,date:today(),gotBy:l.player,player:l.player,taps:Object.fromEntries(Object.entries(l.by||{}).filter(e=>e[1][0]>0).map(e=>[e[0],e[1][0]])),spentBy:Object.fromEntries(Object.entries(l.by||{}).filter(e=>e[1][1]>0).map(e=>[e[0],e[1][1]]))},true);break}
     case "f-won":case "f-lost":$("f-won").setAttribute("aria-pressed",t.id==="f-won");$("f-lost").setAttribute("aria-pressed",t.id==="f-lost");$("f-gotlab").textContent=t.id==="f-won"?L("Who got it?","だれがゲット？"):L("Who played?","だれがプレイ？");break;
     case "f-save":saveForm();break;
+    case "c-share":if(cardFile){try{await navigator.share({files:[cardFile]})}catch(x){if(!x||x.name!=="AbortError")toast(L("Sharing did not open. Use Save image.","共有を開けませんでした。「画像を保存」を使ってください。"))}}break;
+    case "ar-add":{const v=$("ar-new").value.trim();if(v&&!arcadeList().some(n=>same(n,v))){S.arcx=S.arcx.concat(v);try{await setRow("arcades",{list:S.arcx})}catch(x){toast(L("Could not save.","保存できませんでした。"))}}openArcades();break}
+    case "ar-save":renameArcade(t.dataset.from,$("ar-name").value,t);break;
+    case "w-add":{const n=$("w-name").value.trim();if(!n){toast(L("Type the prize name first.","先に景品の名前を入れてください。"));break}
+      S.wish=[{id:Date.now().toString(36),name:n,where:$("w-where").value.trim(),by:S.me||"",createdAt:Date.now()},...S.wish];renderPrizes();
+      try{await setRow("wishlist",{items:S.wish})}catch(x){toast(L("Could not save.","保存できませんでした。"))}break}
     case "ig-share":{const text=$("ig-text").value;try{await navigator.clipboard.writeText(text)}catch(x){}
       const files=igFile?[igFile]:[];const data=files.length&&navigator.canShare&&navigator.canShare({files})?{files,text}:{text};
       try{await navigator.share(data)}catch(x){if(!x||x.name!=="AbortError")toast(L("Sharing did not open. Use Copy caption and Open Instagram.","共有を開けませんでした。コピーして「インスタを開く」を使ってください。"))}break}
@@ -684,7 +773,7 @@ document.addEventListener("click",async e=>{
 });
 document.addEventListener("input",e=>{
   const m={"l-arcade":"arcade","l-prize":"prize","l-machine":"machine"}[e.target.id];
-  if(m){S.live[m]=e.target.value;saveLive();const b=document.querySelector(".setup-sum b");if(b)b.textContent=[S.live.arcade,nameOf(MACHINES,S.live.machine),S.live.prize].filter(Boolean).join(" · ")}
+  if(m){S.live[m]=e.target.value;saveLive();if(m==="arcade"&&$("l-archint"))$("l-archint").textContent=arcHint(e.target.value);const b=document.querySelector(".setup-sum b");if(b)b.textContent=[S.live.arcade,nameOf(MACHINES,S.live.machine),S.live.prize].filter(Boolean).join(" · ")}
   else if(e.target.id==="l-price"){S.live.price=num(e.target.value);updatePlay()}
   else if(e.target.id==="l-limit"){S.live.limit=num(e.target.value);updatePlay()}
   else if(e.target.id==="l-dealplays"){S.live.dealPlays=Math.round(num(e.target.value));updatePlay()}
@@ -736,6 +825,7 @@ function openAccount(recover){
    <label class="f">${L("Your name","名前")}<input type="text" id="ac-name" value="${esc(myName())}"></label>
    <label class="f">${L("New password (leave empty to keep)","新しいパスワード（変えない場合は空欄）")}<span class="pw"><input type="password" id="ac-pass" autocomplete="new-password"><button type="button" class="btn sm" data-pw="ac-pass" aria-pressed="false">${L("Show","表示")}</button></span></label>
    <div class="row"><button type="button" class="btn grow" data-close>${L("Close","閉じる")}</button><button type="button" class="btn gold grow" data-auth="save">${L("Save","保存")}</button></div>
+   ${recover?"":`<button type="button" class="btn" data-act="arcades">${L("Manage arcades","お店を管理")}</button>`}
    ${recover?"":`<button type="button" class="btn danger" data-auth="out">${L("Log out","ログアウト")}</button>`}`);
 }
 
@@ -750,6 +840,7 @@ async function reload(){
     S.plays=(a.data||[]).map(r=>({...r.data,id:r.id}));S.loaded=true;S.loadFailed=false;
     S.names={};for(const p of [...S.plays].sort((x,y)=>(x.createdAt||0)-(y.createdAt||0)))if(p.by&&p.byName)S.names[p.by]=p.byName;
     const rows=b.data||[],main=rows.find(r=>r.id==="main"),mem=rows.find(r=>r.id==="members");
+    if(!b.error){const w=rows.find(r=>r.id==="wishlist"),ar=rows.find(r=>r.id==="arcades");S.wish=(w&&w.data&&w.data.items)||[];S.arcx=(ar&&ar.data&&ar.data.list)||[]}
     if(main&&main.data){const v=Number(main.data.monthlyBudget);if(isFinite(v))S.budget=v}
     if(!b.error){S.members=(mem&&mem.data)||{};
       if(S.me&&myName()&&S.members[S.me]!==myName()){S.members={...S.members,[S.me]:myName()};sb.from("settings").upsert({id:"members",data:S.members}).then(()=>{})}}
