@@ -273,6 +273,9 @@ nav button[data-tab="play"] svg{width:50px;height:50px;padding:11px;margin-top:-
 nav button[data-tab="play"]{padding-top:6px}
 nav{align-items:end}
 .view{padding-bottom:28px}
+.pcard{flex-direction:column;background:var(--felt-2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pcard .prize{border:0;border-radius:0;flex:1}
+.postbtn{margin:0 10px 10px;border-color:var(--gold);color:var(--gold)}
 </style>
 </head>
 <body>
@@ -553,7 +556,7 @@ function renderPrizes(){
   $("v-prizes").innerHTML=sw+`<div class="row sp"><div class="chips">${F.map(f=>`<button type="button" class="chip" data-filter="${f[0]}" aria-pressed="${S.filter===f[0]}">${L(f[1],f[2])}</button>`).join("")}</div><button type="button" class="btn sm gold" data-act="add">${L("Add","追加")}</button></div>
    ${list.length?`<div class="grid">${list.map(p=>{const src=photoSrc(p);return `<div class="pcard"><button type="button" class="prize" data-open="${esc(p.id)}">${src?`<img class="ph" src="${esc(src)}" alt="" loading="lazy">`:`<div class="ph"><span class="cap" style="--r:-6deg">${EMO[p.cat]||"⭐"}</span></div>`}
      <div class="in"><b>${esc(title(p))}</b><span class="sub">${esc(fd(p.date))} · ${yen(p.spent)}</span>
-     <span class="row" style="gap:4px"><span class="pill ${p.won?"win":"lost"}">${p.won?L("Got it","ゲット"):L("Missed","残念")}</span>${p.won&&p.posted?`<span class="pill ok">${L("Posted","投稿済み")}</span>`:""}</span></div></button><label class="addpic ${src?"has":""}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>${src?`<span class="vh">${L("Change photo","写真を変更")}</span>`:L("Add photo","写真を追加")}<input type="file" accept="image/*" class="vh" data-pic="${esc(p.id)}"></label></div>`}).join("")}</div>`
+     <span class="row" style="gap:4px"><span class="pill ${p.won?"win":"lost"}">${p.won?L("Got it","ゲット"):L("Missed","残念")}</span>${p.won&&p.posted?`<span class="pill ok">${L("Posted","投稿済み")}</span>`:""}</span></div></button><label class="addpic ${src?"has":""}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>${src?`<span class="vh">${L("Change photo","写真を変更")}</span>`:L("Add photo","写真を追加")}<input type="file" accept="image/*" class="vh" data-pic="${esc(p.id)}"></label>${p.won&&!p.posted?`<button type="button" class="btn sm postbtn" data-posted="${esc(p.id)}">${L("Already posted","投稿済みにする")}</button>`:""}</div>`}).join("")}</div>`
    :`<p class="empty">${!S.loaded?L("Loading…","読み込み中…"):S.plays.length?L("Nothing matches this filter.","この条件の記録はありません。"):L("Prizes and misses you save will show up here, with their photos.","保存した景品と失敗が、写真付きでここに並びます。")}</p>`}`;
 }
 
@@ -668,6 +671,7 @@ function openDetail(id){
    [L("Plays","回数"),num(p.plays)],[L("Spent","金額"),yen(p.spent)],[L("Techniques","テクニック"),(p.tags||[]).map(t=>nameOf(TAGS,t)).filter(Boolean).join(", ")],[L("Notes","メモ"),p.notes]].filter(r=>r[1]!==""&&r[1]!=null);
   openSheet(`${src?`<img class="photo" src="${esc(src)}" alt="${esc(title(p))}">`:""}<h2>${esc(title(p))}</h2>
    <dl class="kv">${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
+   ${p.won?`<button type="button" class="btn" data-posted="${esc(p.id)}">${p.posted?L("Posted on Instagram ✓ (tap to undo)","インスタ投稿済み ✓（タップで戻す）"):L("Already posted on Instagram","インスタに投稿済みにする")}</button>`:""}
    <div class="row">${p.won?`<button type="button" class="btn gold grow" data-ig="${esc(p.id)}">${L("Instagram caption","インスタ投稿文")}</button>`:""}<button type="button" class="btn grow" data-edit="${esc(p.id)}">${L("Edit","編集")}</button></div>
    <div class="row"><button type="button" class="btn danger grow" data-del="${esc(p.id)}">${L("Delete","削除")}</button><button type="button" class="btn grow" data-close>${L("Close","閉じる")}</button></div>`);
 }
